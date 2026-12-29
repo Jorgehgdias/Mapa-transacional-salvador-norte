@@ -87,13 +87,18 @@ dialog{border:0;border-radius:16px;padding:20px;width:min(440px,92vw);box-shadow
 .f.q{justify-content:flex-start}.g+.or{margin-top:10px}
 @media(max-width:600px){.tr{grid-template-columns:54px 78px minmax(0,1fr)}.tr.h>:last-child{display:none}.tr>.c{grid-column:2/-1;margin:-1px 0 3px}.tr>.c small{display:inline;margin-left:6px}.sec .card{padding:12px 10px}th,td{padding:8px 4px}th:first-child,td:first-child{min-width:92px}}
 .ev{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:12px 0;margin-top:12px}.ev img{width:96px;height:110px;object-fit:cover;border:1px solid var(--line);border-radius:8px}.ev .btn{margin-top:8px}
+.brand p{font-size:15px}.li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.li b{white-space:nowrap}
+.card.emp{background:#fff}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid #C9CDD6;background:#fff;border-radius:999px;min-height:42px;padding:0 15px;font-weight:650;font-size:14.5px;max-width:100%;color:var(--ink-2)}.chips span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.voz{display:flex;align-items:center;gap:10px;margin-top:8px}.voz .btn{flex:none}.voz .rec{background:var(--red);border-color:var(--red);color:#fff}
+.hero{background:var(--ok);color:#fff;border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}.hero.neg{background:var(--warn)}.hero span{display:block;font-size:14px;font-weight:600}.hero strong{font-size:32px;line-height:1.15;letter-spacing:-.4px}.hero p{margin:0;font-size:14px}@media(min-width:600px){.hero{grid-template-columns:1fr 1fr}.hero p{grid-column:1/-1}}
+.pt{display:flex;justify-content:space-between;gap:12px;padding:10px 0 10px 12px;border-bottom:1px solid var(--line);position:relative}.pt::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--ok)}.pt.neg::before{background:var(--warn)}.pt small{display:block;font-size:13px;color:var(--muted)}.pt>div:last-child{text-align:right;white-space:nowrap}.pt>div:last-child b{color:var(--ok);font-size:16px}.pt.neg>div:last-child b{color:var(--warn)}
 </style>
 </head>
 <body>
-<div class="hdr"><div class="in"><div class="brand"><div class="logo">MT</div><div><h1>Mapa do Transacional</h1><p>Salvador Norte</p></div></div>
+<div class="hdr"><div class="in"><div class="brand"><div class="logo">MT</div><div><h1>Mapa do Transacional</h1><p><b>Região Salvador Norte</b></p></div></div>
 <div class="tabs" role="tablist"><button role="tab" data-tab="mapa"><b>1. Mapeamento</b><span>Dados atuais do cliente</span></button><button role="tab" data-tab="cmp"><b>2. Comparativo</b><span>PDF + nossa proposta</span></button></div></div></div>
 <main></main>
-<div class="foot"><div class="in"><div><span id="fl"></span><strong data-o="ft"></strong></div><button class="btn p" id="fb"></button></div></div>
+<div class="foot"><div class="in"><div><span id="fl"></span><strong data-o="ft"></strong><span data-o="fa"></span></div><button class="btn p" id="fb"></button></div></div>
 <dialog id="dlg"></dialog>
 <script>/** @license
  *
@@ -516,20 +521,29 @@ const MODS=[['pix','PIX'],['adq','ADQ (cartões)'],['ted','TED'],['din','Dinheir
 const nomeTx=i=>i===0?'Débito':i===1?'Crédito à vista':i+'x';
 const curto=i=>i===0?'Débito':i===1?'À vista':i+'x';
 const novoAdq=()=>({nome:'',termo:'',termoAte:'',assoc:'',assocNome:'',assocPode:'',assocParceira:'',prazo:'',ant:'nao',antTaxa:'',tx:Array.from({length:NX},()=>({t:'',v:''}))});
+const CAN=[['link','Link de pagamento'],['rec','Recorrência'],['eco','E-commerce'],['cred','Crediário'],['dig','Venda digitada']];
+const FX=['à vista','2 a 6x','7 a 12x'];
+/* cond: mesmas taxas das adquirentes ou outras; soma: volume já está nas adquirentes (s) ou é à parte (n) */
+const novoCanal=x=>({on:false,vol:'',cond:'mesmas',soma:'s',fx:FX.map(()=>({t:'',v:''})),...x});
 const novoMapa=()=>({
- cli:{razao:'',cnpj:'',empresas:'',fat:'',ticket:'',data:'',gerente:''},
+ cli:{conta:'',razao:'',cnpj:'',empresas:'',fat:'',ticket:'',data:'',esp:'',finNome:'',finTel:''},
  mod:{pix:'',adq:'',ted:'',din:'',bol:'',cred:'',fin:'',chq:''},
  crit:'30n',adqs:[novoAdq()],
- tec:{pos:{on:false,q:'',c:''},smart:{on:false,q:'',c:''},tef:{on:false,q:'',pin:'',con:'',conc:'',sh:'',tecNome:'',tecEmail:'',tecTel:'',shNome:''},link:{on:false,ant:'',adq:''},rec:{on:false,adq:''},cred:{on:false},eco:{on:false,tipo:'',market:'',gateway:''},dig:{on:false}},
+ tec:{pos:{on:false,q:'',c:''},smart:{on:false,q:'',c:''},tef:{on:false,q:'',pin:'',con:'',conc:'',sh:'',tecNome:'',tecEmail:'',tecTel:'',shNome:''},link:novoCanal({ant:'',adq:''}),rec:novoCanal({adq:''}),cred:novoCanal(),eco:novoCanal({tipo:'',market:'',gateway:''}),dig:novoCanal()},
  pix:{env:{tipo:'fixo',t:'',q:'',v:''},rec:{tipo:'pct',t:'',q:'',v:''}},
- bol:{reg:{c:'',q:''},liq:{c:'',q:''},alt:{c:'',q:''},man:{c:'',q:''},protesto:'',baixa:'',baixaDias:'',sistema:'',tecNome:'',tecEmail:'',tecTel:'',sisNome:'',desc:'',banco:'',taxa:'',vol:'',prazo:'',bordero:[]},
+ bol:{reg:{c:'',q:''},liq:{c:'',q:''},bxa:{c:'',q:''},alt:{c:'',q:''},man:{c:'',q:''},protesto:'',baixa:'',baixaDias:'',sistema:'',tecNome:'',tecEmail:'',tecTel:'',sisNome:'',desc:'',banco:'',taxa:'',vol:'',prazo:'',bordero:[]},
  pag:{vol:'',q:'',tar:'',dda:'',sis:'',lote:'',quem:''},
  fopa:{func:'',temp:'',tempQ:'',vol:'',volMax:'',volMin:'',tar:''},obs:'',evid:[]});
 const MAXEV=12;
-const novaOferta=n=>({nome:n,prazo:'',ant:'nao',antTaxa:'',tx:Array(NX).fill(''),posQ:'',posC:'',smartQ:'',smartC:'',tefQ:'',tefPin:'',tefCon:'',tefConc:'',tefSh:'',pixEnv:{tipo:'fixo',t:''},pixRec:{tipo:'pct',t:''},reg:'',liq:'',alt:'',man:'',desc:'',pagTar:'',folTar:''});
-/* a oferta começa com o mesmo tipo de tarifa Pix que o cliente usa hoje */
-const cmpPara=m=>{const c=novoCmp();for(const k of['prop','outra']){c[k].pixEnv.tipo=m.pix.env.tipo;c[k].pixRec.tipo=m.pix.rec.tipo}return c};
-const novoCmp=()=>({para:'',paraNome:'',gerente:'',data:'',validade:'',obs:'',usaOutra:false,fora:[],prop:novaOferta('Proposta Salvador Norte'),outra:novaOferta('Outra oferta')});
+const novaOferta=()=>({prazo:'',ant:'nao',antTaxa:'',tx:Array(NX).fill(''),posQ:'',posC:'',smartQ:'',smartC:'',tefQ:'',tefPin:'',tefCon:'',tefConc:'',tefSh:'',pixEnv:{tipo:'fixo',t:''},pixRec:{tipo:'pct',t:''},can:Object.fromEntries(CAN.map(([k])=>[k,['','','']])),reg:'',liq:'',bxa:'',alt:'',man:'',desc:'',pagTar:'',folTar:''});
+/* condições por empresa; a oferta começa com o mesmo tipo de tarifa Pix que ela usa hoje */
+const ofertaEmp=m=>{const e={fora:[],prop:novaOferta(),outra:novaOferta()};if(m)for(const k of['prop','outra']){e[k].pixEnv.tipo=m.pix.env.tipo;e[k].pixRec.tipo=m.pix.rec.tipo}return e};
+const novoCmp=()=>({para:'',paraNome:'',gerente:'',espCash:'',data:'',validade:'',obs:'',usaOutra:false,nomeProp:'Proposta Região Salvador Norte',nomeOutra:'Outra oferta',e:[]});
+const cmpPara=emps=>({...novoCmp(),espCash:emps[0].cli.esp,e:emps.map(ofertaEmp)});
+/* o que comparar() precisa para a empresa i */
+const visao=(c,i)=>({usaOutra:c.usaOutra,fora:c.e[i].fora,prop:{...c.e[i].prop,nome:c.nomeProp},outra:{...c.e[i].outra,nome:c.nomeOutra}});
+const nomeEmp=(m,i)=>m.cli.razao.trim()||'Empresa '+(i+1);
+const nomeGrupo=(g,emps)=>g.trim()||nomeEmp(emps[0],0)+(emps.length>1?` e mais ${emps.length-1} empresa${emps.length>2?'s':''}`:'');
 
 /* número digitado em português -> Number ou null (vazio) */
 function num(s){
@@ -555,8 +569,8 @@ function calcAdq(a,crit){
  const l=a.tx.map((x,i)=>{const t=tax(x.t),v=num(x.v);const ef=t==null?null:efetiva(t,i,a.ant,at,crit);return{i,t,v,ef,custo:ef==null?0:z(v)*ef/100}});
  return{l,vol:l.reduce((s,x)=>s+z(x.v),0),custo:l.reduce((s,x)=>s+x.custo,0)}}
 
-const BOL=[['reg','Registro'],['liq','Liquidação'],['alt','Alteração de título'],['man','Manutenção de título']];
-const GR=['Cartões','Equipamentos','Pix','Boletos','Desconto de boletos','Pagamentos','Folha'];
+const BOL=[['reg','Registro'],['liq','Liquidação'],['bxa','Baixa'],['alt','Alteração de título'],['man','Manutenção de título']];
+const GR=['Cartões','Canais de venda','Equipamentos','Pix','Boletos','Desconto de boletos','Pagamentos','Folha'];
 
 /* Linhas de custo do cenário atual. conhecido=false: existe movimento, mas falta o custo atual. */
 function linhas(m,fora=[]){
@@ -564,6 +578,10 @@ function linhas(m,fora=[]){
  const ads=m.adqs.filter((_,i)=>!fora.includes(i)).map(a=>calcAdq(a,m.crit));
  for(let i=0;i<NX;i++){let v=0,c=0,falta=0;ads.forEach(a=>{const x=a.l[i];if(z(x.v)>0){if(x.ef==null)falta+=x.v;else{v+=x.v;c+=x.custo}}});
   if(v>0||falta>0)L.push({id:'tx'+i,g:'Cartões',n:nomeTx(i),i,v,falta,custo:c,un:'%',taxa:v?c/v*100:null,ok:v>0})}
+ {const cr=L.filter(x=>x.i>0&&x.ok),cv=cr.reduce((s,x)=>s+x.v,0),md=cv?cr.reduce((s,x)=>s+x.custo,0)/cv*100:null;
+  for(const[k,n]of CAN){const o=T[k];if(!o.on)continue;
+   if(o.cond==='outras')o.fx.forEach((x,j)=>{const t=tax(x.t),v=num(x.v);if(t!=null||z(v)>0)L.push({id:`c_${k}_${j}`,g:'Canais de venda',n:`${n}: ${FX[j]}`,canal:k,j,v:z(v),custo:z(v)*z(t)/100,un:'%',taxa:t,ok:t!=null&&z(v)>0})});
+   else if(o.soma==='n'&&z(num(o.vol))>0){const v=num(o.vol);L.push({id:`c_${k}_m`,g:'Canais de venda',n,canal:k,mix:1,v,custo:v*z(md)/100,un:'%',taxa:md,ok:md!=null})}}}
  for(const[k,n]of[['pos','PÓS'],['smart','Smart']]){const o=T[k],q=o.on?num(o.q):0,c=o.on?num(o.c):0;
   L.push({id:k,g:'Equipamentos',n,q:z(q),custo:z(q)*z(c),un:'R$',taxa:o.on?c:null,ok:!o.on||(q!=null&&c!=null),vazio:!o.on})}
  {const o=T.tef,q=num(o.q);for(const[k,n]of[['pin','TEF: pinpad'],['con','TEF: conexão'],['conc','TEF: conciliador'],['sh','TEF: software house']]){const c=o.on?num(o[k]):0,mult=k==='pin'?z(q):1;
@@ -579,10 +597,12 @@ const porGrupo=(L,f)=>GR.map(g=>[g,L.filter(x=>x.g===g).reduce((s,x)=>s+f(x),0)]
 const totalMapa=m=>linhas(m).reduce((s,x)=>s+x.custo,0);
 
 /* Custo de uma linha numa oferta. Campo vazio = sem proposta -> mantém o custo atual. */
-function oferta(x,o,m){
+function oferta(x,o,m,L){
  const mant={custo:x.custo,taxa:x.taxa,mant:true};
  const r=(c,t,un)=>({custo:c,taxa:t,un:un||x.un,mant:false});
  if(x.g==='Cartões'){const t=tax(o.tx[x.i]);if(t==null)return mant;const e=efetiva(t,x.i,o.ant,tax(o.antTaxa),m.crit);return r(x.v*e/100,e)}
+ if(x.mix){const cr=L.filter(y=>y.i>0&&y.ok),of=cr.map(y=>oferta(y,o,m,L));if(of.every(y=>y.mant))return mant;const t=of.reduce((s,y)=>s+y.custo,0)/cr.reduce((s,y)=>s+y.v,0)*100;return r(x.v*t/100,t)}
+ if(x.canal){const t=tax(o.can[x.canal][x.j]);return t==null?mant:r(x.v*t/100,t)}
  if(x.id==='pos'||x.id==='smart'){const c=num(o[x.id+'C']),q=num(o[x.id+'Q']);if(c==null&&q==null)return mant;const c2=c==null?z(x.taxa):c,q2=q==null?x.q:q;return{...r(c2*q2,c2),q:q2}}
  if(x.id.startsWith('tef')){const q=num(o.tefQ),c=num(o['tef'+x.id[3].toUpperCase()+x.id.slice(4)]);if(x.id==='tefpin'){if(c==null&&q==null)return mant;const c2=c==null?z(x.taxa):c,q2=q==null?x.q:q;return{...r(c2*q2,c2),q:q2}}return c==null?mant:r(c,c)}
  if(x.g==='Pix'){const p=x.id==='pixenv'?o.pixEnv:o.pixRec,t=tax(p.t);if(t==null)return mant;const base=p.tipo==='pct'?x.v:x.q;if(t>0&&!temAlgum(base))return{...mant,semBase:p.tipo==='pct'?'volume':'quantidade'};return r(custoTar(p.tipo,t,x.q,x.v),t,p.tipo==='pct'?'%':'R$')}
@@ -590,14 +610,16 @@ function oferta(x,o,m){
  if(x.id==='desc'){const t=tax(o.desc);return t==null?mant:r(z(x.v)*t/100*z(x.p)/30,t)}
  const t=num(x.id==='pag'?o.pagTar:o.folTar);return t==null?mant:r(t*z(x.q),t)}
 
+/* tem tarifa, mas nenhum movimento informado */
+const parada=x=>!x.ok&&x.taxa!=null&&!temAlgum(x.v,x.q);
 function comparar(m,c){
  const todas=linhas(m,c.fora),av=[],ofs=c.usaOutra?['prop','outra']:['prop'];
  const L=[];
  for(const x of todas){
   if(x.falta>0)av.push(`${x.n}: há volume sem taxa atual; essa parte ficou fora do comparativo.`);
-  if(!x.ok){if(x.g!=='Cartões'&&(!x.opc||num(x.id==='pag'?c.prop.pagTar:c.prop.folTar)!=null))av.push(`${x.n}: faltam dados do custo atual, então a linha ficou fora do comparativo (digite 0 se não houver custo).`);continue}
+  if(!x.ok){if(x.g!=='Cartões'&&!parada(x)&&(!x.opc||num(x.id==='pag'?c.prop.pagTar:c.prop.folTar)!=null))av.push(`${x.n}: faltam dados do custo atual, então a linha ficou fora do comparativo (digite 0 se não houver custo).`);continue}
   const y={...x,of:{}};let usa=!x.vazio;
-  for(const k of ofs){y.of[k]=oferta(x,c[k],m);if(!y.of[k].mant)usa=true;if(y.of[k].semBase)av.push(`${x.n} (${c[k].nome}): falta a ${y.of[k].semBase} no mapeamento para calcular; mantido o custo atual.`)}
+  for(const k of ofs){y.of[k]=oferta(x,c[k],m,todas);if(!y.of[k].mant)usa=true;if(y.of[k].semBase)av.push(`${x.n} (${c[k].nome}): falta a ${y.of[k].semBase} no mapeamento para calcular; mantido o custo atual.`)}
   if(usa)L.push(y)}
  const at=L.reduce((s,x)=>s+x.custo,0),R={L,av,ofs,atual:at,of:{}};
  for(const k of ofs){const t=L.reduce((s,x)=>s+x.of[k].custo,0);R.of[k]={total:t,eco:at-t,ano:(at-t)*12,pct:at?(at-t)/at*100:0,mant:L.filter(x=>x.of[k].mant&&!x.vazio).length};
@@ -617,8 +639,9 @@ function pendencias(m){const ob=[],av=[];const O=(c,t,s)=>{if(c)ob.push([t,s])},
   const f=a.tx.map((x,j)=>z(num(x.v))>0&&tax(x.t)==null?curto(j):0).filter(Boolean);A(f.length,`${n}: volume sem taxa em ${f.join(', ')}`,'adq')});
  for(const[k,n]of[['pos','PÓS'],['smart','Smart']]){const o=m.tec[k];if(o.on){O(num(o.q)==null,n+': quantidade','tec');O(num(o.c)==null,n+': custo por máquina','tec')}}
  if(m.tec.tef.on)for(const[k,n]of[['q','quantidade'],['pin','pinpad'],['con','conexão'],['conc','conciliador'],['sh','software house (custo)']])O(num(m.tec.tef[k])==null,'TEF: '+n,'tec');
+ for(const[k,n]of CAN){const o=m.tec[k],t=num(o.vol),s=o.fx.reduce((a,x)=>a+z(num(x.v)),0);A(o.on&&o.cond==='outras'&&t!=null&&Math.abs(t-s)>.01,`${n}: volume total ${brl(z(t))}, mas as faixas somam ${brl(s)}`,'tec')}
  O(m.bol.baixa==='auto'&&num(m.bol.baixaDias)==null,'Boletos: prazo da baixa automática','bol');
- linhas(m).filter(x=>!x.ok&&!x.opc&&['Pix','Boletos','Desconto de boletos'].includes(x.g)).forEach(x=>A(1,`${x.n}: ${x.taxa==null?'falta a taxa ou o custo':'falta a quantidade, o volume ou o prazo'}`,x.g==='Pix'?'pix':'bol'));
+ const ruim=linhas(m).filter(x=>!x.ok&&!x.opc&&['Canais de venda','Pix','Boletos','Desconto de boletos'].includes(x.g)),pr=ruim.filter(parada);if(pr.length)av.push([`Com tarifa, mas sem quantidade ou volume: ${pr.map(x=>x.n).join(', ')}`,pr[0].canal?'tec':pr[0].g==='Pix'?'pix':'bol']);ruim.filter(x=>!parada(x)).forEach(x=>A(1,`${x.n}: ${x.mix?'falta taxa de crédito nas adquirentes para calcular':x.taxa==null?'falta a taxa ou o custo':'falta a quantidade, o volume ou o prazo'}`,x.g==='Pix'?'pix':x.canal?'tec':'bol'));
  return{ob,av}}
 
 const limpo=s=>s.replace(/[\u00a0\u202f]/g,' ');
@@ -635,19 +658,37 @@ function encaixa(mod,d){
  if(Array.isArray(mod))return mod.map((x,i)=>encaixa(x,Array.isArray(d)?d[i]:undefined));
  const o={};for(const k in mod)o[k]=encaixa(mod[k],d&&typeof d==='object'?d[k]:undefined);return o}
 const lerImgs=(b,n)=>(Array.isArray(b)?b:[]).filter(x=>x&&typeof x.d==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.d)).slice(0,n).map(x=>({n:String(x.n||'').slice(0,120),t:typeof x.t==='string'?x.t.slice(0,300):'',d:x.d,w:+x.w||4,h:+x.h||3}));
-function lerMapa(d){d=d||{};const m=encaixa(novoMapa(),d);m.adqs=(Array.isArray(d.adqs)&&d.adqs.length?d.adqs:[{}]).slice(0,20).map(a=>encaixa(novoAdq(),a));
+function lerMapa(d){d=d||{};const m=encaixa(novoMapa(),d);if(!m.cli.esp&&d.cli&&typeof d.cli.gerente==='string')m.cli.esp=d.cli.gerente.slice(0,200);m.adqs=(Array.isArray(d.adqs)&&d.adqs.length?d.adqs:[{}]).slice(0,20).map(a=>encaixa(novoAdq(),a));
  m.bol.bordero=lerImgs(d.bol&&d.bol.bordero,6);m.evid=lerImgs(d.evid,MAXEV);return m}
-function lerCmp(d){d=d||{};const c=encaixa(novoCmp(),d);c.fora=(Array.isArray(d.fora)?d.fora:[]).filter(Number.isInteger);return c}
+function lerEmps(d){const l=d&&Array.isArray(d.emps)&&d.emps.length?d.emps:[d&&d.map];return l.slice(0,20).map(lerMapa)}
+function lerCmp(d,emps){d=d||{};const c=encaixa({...novoCmp(),e:''},d),old=!Array.isArray(d.e)&&d.prop;c.e=emps.map((m,i)=>{const x=Array.isArray(d.e)?d.e[i]:old&&i===0?d:null;if(!x)return ofertaEmp(m);const e=encaixa(ofertaEmp(m),x);e.fora=(Array.isArray(x.fora)?x.fora:[]).filter(Number.isInteger);return e});
+ if(old){if(typeof d.prop.nome==='string')c.nomeProp=d.prop.nome.slice(0,80);if(d.outra&&typeof d.outra.nome==='string')c.nomeOutra=d.outra.nome.slice(0,80)}return c}
+function grupoCmp(emps,c){const Rs=emps.map((m,i)=>comparar(m,visao(c,i))),ofs=Rs[0].ofs,atual=Rs.reduce((s,r)=>s+r.atual,0),of={};
+ for(const k of ofs){const t=Rs.reduce((s,r)=>s+r.of[k].total,0);of[k]={total:t,eco:atual-t,ano:(atual-t)*12,pct:atual?(atual-t)/atual*100:0}}
+ return{Rs,ofs,atual,of,L:Rs.flatMap(r=>r.L)}}
+const porServico=(L,ofs)=>GR.filter(g=>L.some(x=>x.g===g)).map(g=>{const l=L.filter(x=>x.g===g);return[g,[l.reduce((s,x)=>s+x.custo,0),...ofs.map(k=>l.reduce((s,x)=>s+x.of[k].custo,0))]]});
+/* frase que explica de onde vem a diferença de cada linha */
+function explica(x,k='prop'){const o=x.of[k],a=mostraTaxa(x.taxa??0,x.un),b=mostraTaxa(o.taxa??0,o.un||x.un),q=dec(z(x.q));
+ if(x.mix)return`Segue as taxas de cartão: média de ${a} para ${b}, sobre ${brl(x.v)} por mês`;
+ if(x.g==='Cartões'||x.canal)return`Taxa final de ${a} para ${b}, sobre ${brl(x.v)} por mês`;
+ if(['pos','smart','tefpin'].includes(x.id)){const u=x.id==='tefpin'?'pinpads':'máquinas';return o.q!=null&&o.q!==x.q?`De ${q} ${u} a ${a} para ${dec(o.q)} a ${b} cada, por mês`:`De ${a} para ${b} por mês em cada uma, ${q} ${u}`.replace('cada uma, '+q+' pinpads','cada um, '+q+' pinpads')}
+ if(x.g==='Equipamentos')return`Mensalidade de ${a} para ${b}`;
+ if(x.g==='Pix'){const s=(t,u)=>t+(u==='R$'?' por Pix':'');return`Tarifa de ${s(a,x.un)} para ${s(b,o.un||x.un)}, sobre `+((o.un||x.un)==='R$'&&x.un==='R$'?`${q} Pix`:[z(x.v)>0&&brl(x.v),z(x.q)>0&&q+' Pix'].filter(Boolean).join(' e '))+' por mês'}
+ if(x.id==='desc')return`Taxa de ${a} para ${b}, sobre ${brl(z(x.v))} com prazo de ${dec(z(x.p))} dias`;
+ return`De ${a} para ${b} por ${x.g==='Boletos'?'título':x.id==='pag'?'pagamento':'crédito'}, em ${q} por mês`}
+const nomeLinha=x=>x.g==='Cartões'?'Cartão: '+(x.i>1?x.n:x.n.toLowerCase()):x.g==='Boletos'?'Boleto: '+x.n.toLowerCase():x.n;
+const difer=(L,k='prop')=>L.map(x=>({x,d:x.custo-x.of[k].custo})).filter(a=>Math.abs(a.d)>=.005).sort((a,b)=>b.d-a.d);
 /* ===== PDFs (desenhados direto, sem servidor) ===== */
 const COR={atual:[107,114,128],prop:[200,16,46],outra:[42,120,214],ink:[29,33,41],mut:[95,101,113],line:[223,225,231],bg:[246,246,248],ok:[21,128,61],warn:[180,83,9]};
 const ARQ='mapa-transacional.json';
 const tx1=s=>String(s==null?'':s).replace(/[\u2212\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\n\x20-\x7e\xa0-\xff]/g,'');
 class Folha{
- constructor(t,sub){this.d=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});this.M=14;this.W=182;this.t=t;const d=this.d;
-  d.setFillColor(...COR.prop);d.rect(0,0,210,27,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(16);d.text(tx1(t),14,12.5);d.setFont('helvetica','normal');d.setFontSize(10);d.text(d.splitTextToSize(tx1(sub),182)[0],14,20);this.y=36}
+ constructor(t,sub){this.d=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});this.M=14;this.W=182;const d=this.d;
+  d.setFillColor(...COR.prop);d.rect(0,0,210,37,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(23);d.text('REGIÃO SALVADOR NORTE',14,15);d.setFontSize(13);d.text(tx1(t),14,23.5);d.setFont('helvetica','normal');d.setFontSize(10);d.text(d.splitTextToSize(tx1(sub),182)[0],14,30.5);this.y=46}
+ nova(){this.d.addPage();this.y=20}
  cor(c){this.d.setTextColor(...c)}
  f(b,s){this.d.setFont('helvetica',b?'bold':'normal');this.d.setFontSize(s)}
- cabe(h){if(this.y+h>280){this.d.addPage();this.y=18;return true}}
+ cabe(h){if(this.y+h>280){this.nova();return true}}
  sec(t,min=26){this.cabe(min);this.y+=3;this.f(1,12.5);this.cor(COR.prop);this.d.text(tx1(t),14,this.y);this.d.setDrawColor(...COR.line);this.d.setLineWidth(.3);this.d.line(14,this.y+2.2,196,this.y+2.2);this.y+=8.5}
  par(s,o={}){this.f(o.b,o.s||9.5);this.cor(o.c||COR.ink);const ls=this.d.splitTextToSize(tx1(s),this.W);if(ls.length<8)this.cabe(ls.length*5);for(const l of ls){this.cabe(5);this.f(o.b,o.s||9.5);this.cor(o.c||COR.ink);this.d.text(l,14,this.y);this.y+=(o.s||9.5)*.46}this.y+=2}
  kv(ps,cols=3){ps=ps.filter(p=>p[1]!==''&&p[1]!=null);const w=this.W/cols;for(let i=0;i<ps.length;i+=cols){const r=ps.slice(i,i+cols);this.f(1,10);const v=r.map(p=>this.d.splitTextToSize(tx1(p[1]),w-4));const lb=(this.f(0,8.5),r.map(p=>this.d.splitTextToSize(tx1(p[0]),w-4)));const hl=Math.max(...lb.map(a=>a.length))*3.6,h=hl+Math.max(...v.map(a=>a.length))*4.4+3;this.cabe(h);
@@ -666,7 +707,16 @@ class Folha{
   this.y+=2}
  diverg(cats){const mp=Math.max(0,...cats.map(c=>c[1])),mn=Math.max(0,...cats.map(c=>-c[1])),e=84/Math.max(1e-9,mp+mn),x0=62+(mn?20:0)+mn*e;
   for(const[n,v]of cats){this.cabe(7.4);this.f(0,9.5);this.cor(COR.ink);this.d.text(this.d.splitTextToSize(tx1(n),46)[0],59,this.y+3.5,{align:'right'});const l=Math.max(.4,Math.abs(v)*e);this.d.setFillColor(...(v>=0?COR.ok:COR.warn));this.d.rect(v>=0?x0:x0-l,this.y,l,4.6,'F');this.f(0,8.5);this.d.text(sinal(v),v>=0?x0+l+1.5:x0-l-1.5,this.y+3.5,{align:v>=0?'left':'right'});this.y+=7}this.y+=2}
- fim(nota){const n=this.d.getNumberOfPages();for(let i=1;i<=n;i++){this.d.setPage(i);this.f(0,8);this.cor(COR.mut);this.d.text(tx1(nota),14,290);this.d.text(i+'/'+n,196,290,{align:'right'})}return this.d.output('arraybuffer')}
+ /* faixa de título de cada empresa */
+ emp(t,sub){this.d.setFillColor(...COR.ink);this.d.roundedRect(14,this.y-6,182,16,2,2,'F');this.f(1,13);this.cor([255,255,255]);this.d.text(this.d.splitTextToSize(tx1(t),174)[0],18,this.y+.5);this.f(0,9);this.d.text(this.d.splitTextToSize(tx1(sub),174)[0],18,this.y+6);this.y+=18}
+ /* dois números grandes: mês e ano */
+ heroi(o,atual,g=1){const ok=o.eco>=0,d=this.d,h=g?37:27;this.cabe(h+4);const y=this.y;d.setFillColor(...(ok?COR.ok:COR.warn));d.roundedRect(14,y,182,h,3,3,'F');this.cor([255,255,255]);this.f(1,g?11:9.5);d.text(ok?'ECONOMIA POR MÊS':'CUSTO ADICIONAL POR MÊS',20,y+(g?9:7));d.text(ok?'ECONOMIA POR ANO':'CUSTO ADICIONAL POR ANO',108,y+(g?9:7));
+  const v=[brl(Math.abs(o.eco)),brl(Math.abs(o.ano))];let t=g?28:18;this.f(1,t);while(Math.max(...v.map(a=>d.getTextWidth(a)))>84)this.f(1,--t);d.text(v[0],20,y+(g?21:15.5));d.text(v[1],108,y+(g?21:15.5));d.setDrawColor(255);d.setLineWidth(.3);d.line(102,y+4,102,y+(g?23.5:17.5));this.f(0,g?10.5:9);d.text(`Hoje ${brl(atual)} por mês. Com a proposta ${brl(o.total)} por mês. ${ok?'Redução':'Aumento'} de ${dec(Math.abs(o.pct),1)}%.`,20,y+(g?31:23));this.y=y+h+5}
+ validade(v,base){const d=this.d,y=this.y;d.setDrawColor(...COR.prop);d.setLineWidth(.9);d.setFillColor(255,244,245);d.roundedRect(14,y,182,19,3,3,'FD');this.f(1,11);this.cor(COR.prop);d.text('PROPOSTA VÁLIDA ATÉ',20,y+8);this.f(0,9);this.cor(COR.ink);const n=Math.round((new Date(v+'T12:00')-new Date(base+'T12:00'))/864e5);d.text(n>0?`${n} dia${n>1?'s':''} a partir de ${dataBR(base)}`:n===0?'Válida somente nesta data':'Prazo encerrado',20,y+14);this.f(1,25);this.cor(COR.prop);d.text(dataBR(v),190,y+13,{align:'right'});this.y=y+25}
+ /* cada ponto de economia, com a explicação */
+ pontos(l,c){const d=this.d;const cab=()=>{this.f(1,8.5);this.cor(COR.mut);d.text('Por mês',158,this.y,{align:'right'});d.text('Por ano',195,this.y,{align:'right'});this.y+=5};this.cabe(24);cab();
+  for(const{x,d:v}of l){this.f(0,9);const t=d.splitTextToSize(tx1(explica(x))+'.',112),h=7+t.length*4+3;if(this.cabe(h))cab();d.setFillColor(...c);d.rect(14,this.y-3.4,1.4,h-3.4,'F');this.f(1,10.5);this.cor(COR.ink);d.text(tx1(nomeLinha(x)),18,this.y);this.f(0,9);this.cor(COR.mut);d.text(t,18,this.y+4.6);this.f(1,12);this.cor(c);d.text(brl(Math.abs(v)),158,this.y+1.6,{align:'right'});this.f(1,10.5);d.text(brl(Math.abs(v)*12),195,this.y+1.6,{align:'right'});this.y+=h}this.y+=1}
+ fim(nota){const n=this.d.getNumberOfPages();for(let i=1;i<=n;i++){this.d.setPage(i);if(i>1){this.f(1,9.5);this.cor(COR.prop);this.d.text('REGIÃO SALVADOR NORTE',14,10)}this.f(0,8);this.cor(COR.mut);this.d.text(tx1(nota),14,290);this.d.text(i+'/'+n,196,290,{align:'right'})}return this.d.output('arraybuffer')}
 }
 const sinal=v=>Math.abs(v)<.005?brl(0):(v>0?'+':'-')+brl(Math.abs(v));
 const sn=v=>v==='s'?'Sim':v==='n'?'Não':'';
@@ -677,9 +727,17 @@ const hoje=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).
 const ANT={nao:'Não trabalha com antecipação',auto:'Automática',event:'Eventual (não somada ao custo)'};
 const critTxt=c=>c==='medio'?'prazo médio das parcelas (2x = 45 dias, 3x = 60 dias)':'30 dias por parcela (à vista = 30, 2x = 60, 3x = 90 dias)';
 
-function pdfMapa(m){
- const p=new Folha('Mapa do Transacional','Salvador Norte  |  '+(m.cli.razao||'Cliente')+'  |  '+dataBR(m.cli.data||hoje()));
- p.sec('Cliente');p.kv([['Razão social',m.cli.razao],['CNPJ',m.cli.cnpj],['Empresas no grupo',qn(m.cli.empresas)],['Faturamento mensal',din(m.cli.fat)],['Ticket médio',din(m.cli.ticket)],['Responsável pelo mapeamento',m.cli.gerente]]);
+function pdfMapa(emps,grupo){
+ const n=emps.length,m0=emps[0],p=new Folha('Mapa do Transacional',nomeGrupo(grupo,emps)+'  |  '+dataBR(m0.cli.data||hoje()));
+ if(n>1){const T=emps.map(totalMapa),tt=T.reduce((a,b)=>a+b,0),fs=emps.reduce((s,m)=>s+z(num(m.cli.fat)),0);
+  p.sec('Resumo do grupo');p.f(1,24);p.cor(COR.ink);p.d.text(brl(tt),14,p.y+4);p.f(0,9.5);p.cor(COR.mut);p.d.text(`Custo transacional mensal das ${n} empresas  |  ${brl(tt*12)} por ano`,14,p.y+10);p.y+=18;
+  p.tab([{t:'Empresa',w:62},{t:'Tem conta',w:20},{t:'Faturamento',w:34,a:'r'},{t:'Custo mensal',w:32,a:'r'},{t:'Custo por ano',w:34,a:'r'}],emps.map((m,i)=>[nomeEmp(m,i),sn(m.cli.conta)||'-',din(m.cli.fat)||'-',brl(T[i]),brl(T[i]*12)]),['Total do grupo','',brl(fs),brl(tt),brl(tt*12)]);
+  p.sec('Custo mensal por empresa');p.barras(emps.map((m,i)=>[nomeEmp(m,i),[T[i]]]),[['',COR.prop]]);
+  const g=porGrupo(emps.flatMap(m=>linhas(m)),x=>x.custo).filter(x=>x[1]>0);if(g.length){p.sec('Custo mensal do grupo por serviço');p.barras(g.map(x=>[x[0],[x[1]]]),[['',COR.prop]])}}
+ emps.forEach((m,i)=>{if(n>1){p.nova();p.emp(nomeEmp(m,i),`Empresa ${i+1} de ${n}`+(m.cli.cnpj?'  |  CNPJ '+m.cli.cnpj:''))}corpoMapa(p,m)});
+ return p.fim('Mapa do Transacional. Este PDF guarda os dados do mapeamento: abra-o no app para comparar.')}
+function corpoMapa(p,m){
+ p.sec('Cliente');p.kv([['Razão social',m.cli.razao],['CNPJ',m.cli.cnpj],['Já tem conta no banco',m.cli.conta==='n'?'Não (prospecção)':sn(m.cli.conta)],['Empresas no grupo',qn(m.cli.empresas)],['Faturamento mensal',din(m.cli.fat)],['Ticket médio',din(m.cli.ticket)],['Especialista',m.cli.esp],['Financeiro da empresa',m.cli.finNome],['Telefone do financeiro',m.cli.finTel]]);
  const L=linhas(m),tot=totalMapa(m),G=porGrupo(L,x=>x.custo).filter(x=>x[1]>0);
  p.sec('Custo transacional mensal');p.f(1,24);p.cor(COR.ink);p.d.text(brl(tot),14,p.y+4);p.f(0,9.5);p.cor(COR.mut);const f=num(m.cli.fat);p.d.text(brl(tot*12)+' por ano'+(f?`  |  ${pct(tot/f*100)} do faturamento`:''),14,p.y+10);p.y+=18;
  if(G.length)p.barras(G.map(x=>[x[0],[x[1]]]),[['',COR.prop]]);
@@ -690,9 +748,10 @@ function pdfMapa(m){
    if(a.ant==='auto')p.par('Taxa final = taxa da modalidade + antecipação ao mês x prazo / 30. Prazo: '+critTxt(m.crit)+'.',{s:8.5,c:COR.mut})}});
  const T=m.tec,tr=[];if(T.pos.on)tr.push(['PÓS',qn(T.pos.q),din(T.pos.c)+' por máquina',brl(z(num(T.pos.q))*z(num(T.pos.c)))]);if(T.smart.on)tr.push(['Smart',qn(T.smart.q),din(T.smart.c)+' por máquina',brl(z(num(T.smart.q))*z(num(T.smart.c)))]);
  if(T.tef.on)tr.push(['TEF',qn(T.tef.q),`Pinpad ${din(T.tef.pin)} por unidade; conexão ${din(T.tef.con)}; conciliador ${din(T.tef.conc)}; software house ${din(T.tef.sh)}`,brl(tefCusto(num(T.tef.q),num(T.tef.pin),num(T.tef.con),num(T.tef.conc),num(T.tef.sh)))]);
- if(T.link.on)tr.push(['Link de pagamento','',[T.link.adq&&'ADQ: '+T.link.adq,T.link.ant&&(T.link.ant==='s'?'antecipa':'não antecipa')].filter(Boolean).join('; '),'']);if(T.rec.on)tr.push(['Recorrência','',T.rec.adq?'ADQ: '+T.rec.adq:'','']);if(T.cred.on)tr.push(['Crediário','','','']);
- if(T.eco.on)tr.push(['E-commerce','',T.eco.tipo==='market'?'Marketplace: '+(T.eco.market||'não informado'):T.eco.tipo==='proprio'?'Próprio; gateway: '+(T.eco.gateway||'não informado'):'','']);if(T.dig.on)tr.push(['Venda digitada','','','']);
- if(tr.length){p.sec('Tecnologia');const q=['pos','smart','tef'].reduce((s,k)=>s+(T[k].on?z(num(T[k].q)):0),0);p.tab([{t:'Tecnologia',w:36},{t:'Qtd.',w:16,a:'r'},{t:'Detalhes',w:94},{t:'Custo mensal',w:34,a:'r'}],tr,['Total',dec(q),'',brl(L.filter(x=>x.g==='Equipamentos').reduce((s,x)=>s+x.custo,0))]);
+ for(const[k,n]of CAN){const o=T[k];if(!o.on)continue;const ls=L.filter(x=>x.canal===k),v=o.cond==='outras'?o.fx.reduce((s,x)=>s+z(num(x.v)),0)||z(num(o.vol)):z(num(o.vol));
+  const dt=[k==='link'&&o.adq&&'ADQ: '+o.adq,k==='link'&&o.ant&&(o.ant==='s'?'antecipa':'não antecipa'),k==='rec'&&o.adq&&'ADQ: '+o.adq,k==='eco'&&(o.tipo==='market'?'Marketplace: '+(o.market||'não informado'):o.tipo==='proprio'?'Próprio; gateway: '+(o.gateway||'não informado'):''),v&&'volume '+brl(v),o.cond==='outras'?ls.map(x=>FX[x.j]+' '+(x.taxa==null?'sem taxa':pct(x.taxa))+' sobre '+brl(x.v)).join('; '):v?'mesmas taxas das adquirentes'+(o.soma==='s'?', volume já somado nelas':''):''].filter(Boolean).join('; ');
+  tr.push([n,'',dt,ls.length?brl(ls.reduce((s,x)=>s+x.custo,0)):'-'])}
+ if(tr.length){p.sec('Tecnologia e canais de venda');const q=['pos','smart','tef'].reduce((s,k)=>s+(T[k].on?z(num(T[k].q)):0),0);p.tab([{t:'Tecnologia',w:36},{t:'Qtd.',w:16,a:'r'},{t:'Detalhes',w:94},{t:'Custo mensal',w:34,a:'r'}],tr,['Total',dec(q),'',brl(L.filter(x=>x.g==='Equipamentos'||x.canal).reduce((s,x)=>s+x.custo,0))]);
   if(T.tef.on)p.kv([['Software house',T.tef.shNome],['Técnico do TEF',T.tef.tecNome],['E-mail do técnico',T.tef.tecEmail],['Telefone do técnico',T.tef.tecTel]],2)}
  const px2=L.filter(x=>x.g==='Pix');if(px2.length){p.sec('Pix');p.tab([{t:'Operação',w:42},{t:'Quantidade',w:28,a:'r'},{t:'Volume mensal',w:38,a:'r'},{t:'Tarifa',w:32,a:'r'},{t:'Custo mensal',w:34,a:'r'}],px2.map(x=>[x.n,x.q==null?'-':dec(x.q),x.v==null?'-':brl(x.v),x.taxa==null?'não informada':mostraTaxa(x.taxa,x.un)+(x.un==='R$'?' por Pix':''),brl(x.custo)]),['Total Pix','','','',brl(px2.reduce((s,x)=>s+x.custo,0))])}
  const b=m.bol,bl=L.filter(x=>x.g==='Boletos'),bk=[['Protesto',b.protesto==='auto'?'Automático':b.protesto?'Manual':''],['Baixa',b.baixa==='auto'?'Automática em '+qn(b.baixaDias)+' dias':b.baixa?'Manual':''],['Emissão',b.sistema==='proprio'?'Sistema próprio':b.sistema?'Internet Banking':''],['Sistema que usa',b.sisNome],['Técnico',b.tecNome],['E-mail do técnico',b.tecEmail],['Telefone do técnico',b.tecTel],['Desconta boletos no mercado',sn(b.desc)]];
@@ -702,40 +761,49 @@ function pdfMapa(m){
  const h=m.fopa,hk=[['Funcionários',qn(h.func)],['Temporários ou CNPJ',h.temp==='s'?'Sim'+(h.tempQ?', '+qn(h.tempQ):''):sn(h.temp)],['Tarifa por crédito de salário',din(h.tar)],['Folha mensal',din(h.vol)],['Folha nos meses de maior faturamento',din(h.volMax)],['Folha nos meses de menor faturamento',din(h.volMin)]];if(hk.some(x=>x[1])){p.sec('Folha de pagamento');p.kv(hk)}
  if(m.obs.trim()){p.sec('Observações');p.par(m.obs)}
  const pd=pendencias(m);if(pd.av.length){p.sec('Pontos a confirmar');pd.av.forEach(a=>p.par('- '+a[0]))}
- m.bol.bordero.forEach(im=>{p.d.addPage();p.y=18;p.sec('Borderô da última operação');const e=Math.min(182/im.w,240/im.h);p.d.addImage(im.d,'JPEG',14,p.y,im.w*e,im.h*e)});
- m.evid.forEach((im,i)=>{p.d.addPage();p.y=18;p.sec(`Evidência ${i+1} de ${m.evid.length}`);if(im.t.trim())p.par(im.t);const e=Math.min(182/im.w,(276-p.y)/im.h);p.d.addImage(im.d,'JPEG',14,p.y,im.w*e,im.h*e)});
- return p.fim('Mapa do Transacional - Salvador Norte. Este PDF guarda os dados do mapeamento: abra-o no app para comparar.')}
+ m.bol.bordero.forEach(im=>{p.nova();p.sec('Borderô da última operação');const e=Math.min(182/im.w,240/im.h);p.d.addImage(im.d,'JPEG',14,p.y,im.w*e,im.h*e)});
+ m.evid.forEach((im,i)=>{p.nova();p.sec(`Evidência ${i+1} de ${m.evid.length}`);if(im.t.trim())p.par(im.t);const e=Math.min(182/im.w,(276-p.y)/im.h);p.d.addImage(im.d,'JPEG',14,p.y,im.w*e,im.h*e)});}
 
-function pdfCmp(m,c){
- const R=comparar(m,c),p=new Folha('Comparativo de custos transacionais','Salvador Norte  |  '+(m.cli.razao||'Cliente')+'  |  '+dataBR(c.data||hoje()));
- const o=R.of.prop,ser=[['Atual',COR.atual],...R.ofs.map(k=>[c[k].nome,COR[k]])],PARA={socio:'Sócio ou administrador',financeiro:'Financeiro',consultor:'Consultor'};
- p.kv([['CNPJ',m.cli.cnpj],['Apresentado a',[c.paraNome,PARA[c.para]].filter(Boolean).join(', ')],['Responsável',c.gerente],['Validade da proposta',dataBR(c.validade)]],3);
- const y=p.y,ganha=o.eco>=0;p.d.setFillColor(...(ganha?[232,246,238]:[254,243,226]));p.d.roundedRect(14,y,182,30,2.5,2.5,'F');p.f(0,10);p.cor(COR.ink);p.d.text(ganha?'Economia mensal com a proposta':'Custo adicional mensal com a proposta',20,y+8);p.f(1,26);p.cor(ganha?COR.ok:COR.warn);p.d.text(brl(Math.abs(o.eco)),20,y+20);
- p.cor(COR.ink);p.f(0,9);p.d.text('Em 12 meses',112,y+8);p.d.text(ganha?'Redução do custo':'Aumento do custo',158,y+8);p.f(1,14);p.d.text(brl(Math.abs(o.ano)),112,y+15);p.d.text(dec(Math.abs(o.pct),1)+'%',158,y+15);p.f(0,9);p.cor(COR.mut);p.d.text(`De ${brl(R.atual)} para ${brl(o.total)} por mês`,112,y+24);p.y=y+38;
- p.sec('Custo mensal total');p.barras([['Total',[R.atual,...R.ofs.map(k=>R.of[k].total)]]],ser);
- const gs=GR.filter(g=>R.L.some(x=>x.g===g)).map(g=>{const l=R.L.filter(x=>x.g===g);return[g,[l.reduce((s,x)=>s+x.custo,0),...R.ofs.map(k=>l.reduce((s,x)=>s+x.of[k].custo,0))]]});
- p.sec('Custo mensal por serviço',30);p.barras(gs,ser);
- if(c.usaOutra)p.tab([{t:'Resumo',w:62},{t:'Custo mensal',w:32,a:'r'},{t:'Economia mensal',w:32,a:'r'},{t:'Economia em 12 meses',w:36,a:'r'},{t:'Redução',w:20,a:'r'}],[['Atual',brl(R.atual),'-','-','-'],...R.ofs.map(k=>[c[k].nome,brl(R.of[k].total),brl(R.of[k].eco),brl(R.of[k].ano),dec(R.of[k].pct,1)+'%'])]);
- const el=R.L.map(x=>[x.g==='Cartões'?'Cartão: '+x.n.toLowerCase():x.g==='Boletos'?'Boleto: '+x.n.toLowerCase():x.n,x.custo-x.of.prop.custo]).filter(x=>Math.abs(x[1])>=.005).sort((a,b)=>b[1]-a[1]);
- if(el.length){p.sec('Economia mensal por linha',Math.min(120,22+el.length*7));p.diverg(el);if(el.some(x=>x[1]<0))p.par('Valores negativos, em laranja, são linhas em que a proposta custa mais que hoje.',{s:8.5,c:COR.mut})}
+const PARA={socio:'Sócio ou administrador',financeiro:'Financeiro',consultor:'Consultor'};
+const serie=(c,ofs)=>[['Atual',COR.atual],...ofs.map(k=>[k==='prop'?c.nomeProp:c.nomeOutra,COR[k]])];
+function tabFluxo(p,fx,eco,t){p.sec(t,60);const mp=new Map;fx.forEach(f=>f.ent.forEach(([n,v])=>mp.set(n,(mp.get(n)||0)+v)));const S=k=>fx.reduce((s,f)=>s+f[k],0);p.barras([...mp].map(([n,v])=>[n,[v]]),[['',COR.atual]]);
+ p.tab([{t:'',w:90},{t:'Atual',w:46,a:'r'},{t:'Com a proposta',w:46,a:'r'}],[['Entradas (faturamento por modalidade)',brl(S('te')),brl(S('te'))],['Pagamentos',brl(-S('pg')),brl(-S('pg'))],['Folha',brl(-S('fo')),brl(-S('fo'))],['Custos transacionais',brl(-S('cu')),brl(-S('cu')+eco)]],['Saldo mensal estimado',brl(S('saldo')),brl(S('saldo')+eco)]);
+ p.par('Considera só o que foi mapeado. '+(S('pixEnv')?`O volume de Pix enviado (${brl(S('pixEnv'))}) não foi somado às saídas, porque pode já estar em pagamentos ou folha.`:''),{s:8.5,c:COR.mut})}
+function pdfCmp(emps,grupo,c){
+ const G=grupoCmp(emps,c),n=emps.length,base=c.data||hoje(),ser=serie(c,G.ofs),p=new Folha('Comparativo de custos e proposta de economia',nomeGrupo(grupo,emps)+'  |  '+dataBR(base));
+ p.kv([n>1?['Empresas analisadas',String(n)]:['CNPJ',emps[0].cli.cnpj],['Apresentado a',[c.paraNome,PARA[c.para]].filter(Boolean).join(', ')],['Gerente',c.gerente],['Especialista Cash',c.espCash]],2);
+ p.heroi(G.of.prop,G.atual);if(c.validade)p.validade(c.validade,base);
+ if(n>1){
+  p.sec('Economia por empresa',30+n*8);p.tab([{t:'Empresa',w:58},{t:'Custo hoje',w:28,a:'r'},{t:'Com a proposta',w:28,a:'r'},{t:'Economia por mês',w:28,a:'r'},{t:'Economia por ano',w:30,a:'r'},{t:'Redução',w:18,a:'r'}],G.Rs.map((R,i)=>[nomeEmp(emps[i],i),brl(R.atual),brl(R.of.prop.total),brl(R.of.prop.eco),brl(R.of.prop.ano),dec(R.of.prop.pct,1)+'%']),['Total do grupo',brl(G.atual),brl(G.of.prop.total),brl(G.of.prop.eco),brl(G.of.prop.ano),dec(G.of.prop.pct,1)+'%']);
+  p.sec('Custo mensal por empresa',36);p.barras([...G.Rs.map((R,i)=>[nomeEmp(emps[i],i),[R.atual,...G.ofs.map(k=>R.of[k].total)]]),['Total do grupo',[G.atual,...G.ofs.map(k=>G.of[k].total)]]],ser);
+  const sv=porServico(G.L,G.ofs);p.sec('Onde o grupo economiza',26+sv.length*7);p.tab([{t:'Serviço',w:58},{t:'Custo hoje',w:32,a:'r'},{t:'Com a proposta',w:32,a:'r'},{t:'Economia por mês',w:32,a:'r'},{t:'Economia por ano',w:32,a:'r'}],sv.map(([g,v])=>[g,brl(v[0]),brl(v[1]),brl(v[0]-v[1]),brl((v[0]-v[1])*12)]),['Total',brl(G.atual),brl(G.of.prop.total),brl(G.of.prop.eco),brl(G.of.prop.ano)]);
+ }
+ if(c.usaOutra){p.sec('Resumo das ofertas',36);p.tab([{t:'Cenário',w:62},{t:'Custo mensal',w:32,a:'r'},{t:'Economia por mês',w:32,a:'r'},{t:'Economia por ano',w:36,a:'r'},{t:'Redução',w:20,a:'r'}],[['Atual',brl(G.atual),'-','-','-'],...G.ofs.map(k=>[k==='prop'?c.nomeProp:c.nomeOutra,brl(G.of[k].total),brl(G.of[k].eco),brl(G.of[k].ano),dec(G.of[k].pct,1)+'%'])])}
+ const fx=emps.map(fluxo);
+ if(n>1&&fx.some(f=>f.te))tabFluxo(p,fx,G.of.prop.eco,'Fluxo transacional mensal do grupo');
+ emps.forEach((m,i)=>{const R=G.Rs[i];if(n>1){p.nova();p.emp(nomeEmp(m,i),`Empresa ${i+1} de ${n}`+(m.cli.cnpj?'  |  CNPJ '+m.cli.cnpj:''));p.heroi(R.of.prop,R.atual,0)}corpoCmp(p,m,visao(c,i),R,ser);if(fx[i].te)tabFluxo(p,[fx[i]],R.of.prop.eco,'Fluxo transacional mensal')});
+ if(c.obs.trim()){p.sec('Condições e observações');p.par(c.obs)}
+ p.sec('Como foi calculado');
+ const M=['Simulação com os volumes e as taxas informados pelo cliente, mantendo o mesmo movimento nos cenários. A economia por ano é a mensal multiplicada por 12.'],pre=i=>n>1?nomeEmp(emps[i],i)+': ':'';
+ emps.forEach((m,i)=>{const e=c.e[i];if(e.fora.length)M.push(pre(i)+'fora do comparativo: '+e.fora.map(j=>m.adqs[j]&&(m.adqs[j].nome||'adquirente '+(j+1))).filter(Boolean).join(', ')+'.')});
+ const cr=[...new Set(emps.filter((m,i)=>m.adqs.some(a=>a.ant==='auto')||G.ofs.some(k=>c.e[i][k].ant==='auto')).map(m=>m.crit))];cr.forEach(x=>M.push('Com antecipação automática: taxa final = taxa da modalidade + antecipação ao mês x prazo / 30, com '+critTxt(x)+'.'));
+ if(G.L.some(x=>x.id==='desc'))M.push('Desconto de boletos: volume x taxa ao mês x prazo / 30.');G.Rs.forEach((R,i)=>R.av.forEach(a=>M.push(pre(i)+a)));M.push('Condições sujeitas a análise e aprovação. Este documento não é um contrato.');M.forEach(s=>p.par('- '+s,{s:9}));
+ return p.fim((c.validade?'Proposta válida até '+dataBR(c.validade)+'. ':'')+'Este PDF guarda os dados da simulação para reabrir no app.')}
+function corpoCmp(p,m,c,R,ser){
+ const o=R.of.prop;p.sec('Custo mensal por serviço',30);p.barras(porServico(R.L,R.ofs),ser);
+ const df=difer(R.L),ga=df.filter(a=>a.d>0),pe=df.filter(a=>a.d<0),so=l=>brl(Math.abs(l.reduce((s,a)=>s+a.d,0)));
+ if(ga.length){p.sec('Onde você economiza',40);p.pontos(ga,COR.ok);if(pe.length)p.par(`Soma das economias: ${so(ga)} por mês.`,{b:1})}
+ if(pe.length){p.sec('Onde a proposta custa mais',36);p.pontos(pe,COR.warn);p.par(`Soma dos acréscimos: ${so(pe)} por mês, já descontada da economia total.`,{b:1})}
+ const mt=R.L.filter(x=>x.of.prop.mant&&!x.vazio);if(mt.length)p.par('Sem mudança na proposta: '+mt.map(nomeLinha).join(', ')+'.',{s:9,c:COR.mut});
  const vl=n=>brl(n).replace('R$ ','');p.sec('Detalhe por linha',50);p.par('Custos e economia em reais por mês.',{s:8.5,c:COR.mut});
  const cs=[{t:'Serviço',w:44},{t:'Base mensal',w:36,a:'r'},{t:'Taxa atual',w:25,a:'r'},{t:'Custo atual',w:25,a:'r'}],rows=[];
- const base=x=>x.g==='Cartões'?brl(x.v):x.g==='Pix'?[x.q!=null&&dec(x.q)+' un.',x.v!=null&&brl(x.v)].filter(Boolean).join(' / '):x.id==='desc'?brl(z(x.v))+' / '+dec(z(x.p))+' dias':x.id.startsWith('tef')&&x.id!=='tefpin'?'mensal':dec(z(x.q))+' un.';
+ const base=x=>x.g==='Cartões'||x.canal?brl(x.v):x.g==='Pix'?[x.q!=null&&dec(x.q)+' un.',x.v!=null&&brl(x.v)].filter(Boolean).join(' / '):x.id==='desc'?brl(z(x.v))+' / '+dec(z(x.p))+' dias':x.id.startsWith('tef')&&x.id!=='tefpin'?'mensal':dec(z(x.q))+' un.';
  for(const k of R.ofs)cs.push({t:k==='prop'?'Taxa proposta':'Taxa outra',w:25,a:'r'},{t:k==='prop'?'Custo proposta':'Custo outra',w:25,a:'r'});cs.push({t:'Economia',w:25,a:'r'});
  for(const g of GR){const l=R.L.filter(x=>x.g===g);if(!l.length)continue;rows.push({g});l.forEach(x=>rows.push([x.n+(x.of.prop.mant&&!x.vazio?' *':''),base(x)+(x.of.prop.q!=null&&x.of.prop.q!==x.q?' > '+dec(x.of.prop.q)+' un.':''),mostraTaxa(x.taxa,x.un),vl(x.custo),...R.ofs.flatMap(k=>[mostraTaxa(x.of[k].taxa,x.of[k].un||x.un),vl(x.of[k].custo)]),vl(x.custo-x.of.prop.custo)]))}
  p.tab(cs,rows,['Total','','',vl(R.atual),...R.ofs.flatMap(k=>['',vl(R.of[k].total)]),vl(o.eco)]);
  if(o.mant)p.par('* Sem nova condição na proposta: o custo atual foi mantido.',{s:8.5,c:COR.mut});
  const at=m.adqs.map((a,i)=>[a,i]).filter(([a,i])=>!c.fora.includes(i)&&(a.nome||a.prazo||calcAdq(a,m.crit).vol));
- if(at.length){p.sec('Recebimento dos cartões');p.tab([{t:'Cenário',w:62},{t:'Prazo',w:24},{t:'Antecipação',w:60},{t:'Taxa ao mês',w:30,a:'r'}],[...at.map(([a])=>['Atual: '+(a.nome||'adquirente'),a.prazo||'-',ANT[a.ant],a.ant==='nao'?'-':px(a.antTaxa)||'-']),...R.ofs.map(k=>[c[k].nome,c[k].prazo||'-',c[k].ant==='auto'?'Automática':'Sem antecipação',c[k].ant==='auto'?px(c[k].antTaxa):'-'])])}
- const fx=fluxo(m);if(fx.te>0){p.sec('Fluxo transacional mensal',60);p.barras(fx.ent.map(x=>[x[0],[x[1]]]),[['',COR.atual]]);
-  const s2=o.eco;p.tab([{t:'',w:90},{t:'Atual',w:46,a:'r'},{t:'Com a proposta',w:46,a:'r'}],[['Entradas (faturamento por modalidade)',brl(fx.te),brl(fx.te)],['Pagamentos',brl(-fx.pg),brl(-fx.pg)],['Folha',brl(-fx.fo),brl(-fx.fo)],['Custos transacionais',brl(-fx.cu),brl(-fx.cu+s2)]],['Saldo mensal estimado',brl(fx.saldo),brl(fx.saldo+s2)]);
-  p.par('Considera só o que foi mapeado. '+(fx.pixEnv?`O volume de Pix enviado (${brl(fx.pixEnv)}) não foi somado às saídas, porque pode já estar em pagamentos ou folha.`:''),{s:8.5,c:COR.mut})}
- if(c.obs.trim()){p.sec('Condições e observações');p.par(c.obs)}
- p.sec('Como foi calculado');
- const M=['Simulação com os volumes e as taxas informados pelo cliente, mantendo o mesmo movimento nos cenários.'];if(c.fora.length)M.push('Fora do comparativo: '+c.fora.map(i=>m.adqs[i]&&(m.adqs[i].nome||'adquirente '+(i+1))).filter(Boolean).join(', ')+'.');
- if(m.adqs.some(a=>a.ant==='auto')||R.ofs.some(k=>c[k].ant==='auto'))M.push('Com antecipação automática: taxa final = taxa da modalidade + antecipação ao mês x prazo / 30, com '+critTxt(m.crit)+'.');
- if(R.L.some(x=>x.id==='desc'))M.push('Desconto de boletos: volume x taxa ao mês x prazo / 30.');R.av.forEach(a=>M.push(a));M.push('Condições sujeitas a análise e aprovação. Este documento não é um contrato.');M.forEach(s=>p.par('- '+s,{s:9}));
- return p.fim('Comparativo - Salvador Norte. Este PDF guarda os dados da simulação para reabrir no app.')}
+ if(at.length){p.sec('Recebimento dos cartões');p.tab([{t:'Cenário',w:62},{t:'Prazo',w:24},{t:'Antecipação',w:60},{t:'Taxa ao mês',w:30,a:'r'}],[...at.map(([a])=>['Atual: '+(a.nome||'adquirente'),a.prazo||'-',ANT[a.ant],a.ant==='nao'?'-':px(a.antTaxa)||'-']),...R.ofs.map(k=>[c[k].nome,c[k].prazo||'-',c[k].ant==='auto'?'Automática':'Sem antecipação',c[k].ant==='auto'?px(c[k].antTaxa):'-'])])}}
 
 /* dados dentro do PDF, como anexo */
 async function anexar(buf,obj){const{PDFDocument}=PDFLib,d=await PDFDocument.load(buf);d.setTitle(obj.tipo==='mapa'?'Mapa do Transacional':'Comparativo de custos transacionais');await d.attach(new TextEncoder().encode(JSON.stringify(obj)),ARQ,{mimeType:'application/json',description:'Dados do Mapa do Transacional'});return d.save()}
@@ -745,14 +813,15 @@ async function lerPdf(buf){const P=PDFLib,d=await P.PDFDocument.load(buf,{update
   const s=o.lookup(N('EF'),D).lookup(N('F'));const j=JSON.parse(new TextDecoder().decode(P.decodePDFRawStream(s).decode()));if(j&&j.app==='mapa-transacional')return j}
  return null}
 /* ===== Tela ===== */
-let S={tab:'mapa',map:novoMapa(),cmp:novoCmp(),cmap:null,ed:'prop'};
+/* emps = empresas do menu 1; cemps = empresas do comparativo. S.map, S.cmap e S.of apontam para a empresa aberta. */
+const atalhos=o=>Object.defineProperties(o,{map:{get(){return this.emps[this.ei]}},cmap:{get(){return this.cemps&&this.cemps[this.ci]}},of:{get(){return this.cmp.e[this.ci]}}});
+let S=atalhos({tab:'mapa',emps:[novoMapa()],grupo:'',ei:0,cemps:null,cgrupo:'',ci:0,cmp:novoCmp(),ed:'prop'});
 const ab=new Set(['cli','imp']);let mais={};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CH='mapa-transacional-v1';
-/* S.cmap = mapeamento usado no comparativo (vem do PDF ou do menu 1) */
-let tS;function salvar(){clearTimeout(tS);tS=setTimeout(()=>{try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){try{localStorage.setItem(CH,JSON.stringify({...S,map:semImg(S.map),cmap:S.cmap&&semImg(S.cmap)}));cheio=true;atual();return}catch(_){}}cheio=false},400)}
+let tS;function salvar(){clearTimeout(tS);tS=setTimeout(()=>{try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){try{localStorage.setItem(CH,JSON.stringify({...S,emps:S.emps.map(semImg),cemps:S.cemps&&S.cemps.map(semImg)}));cheio=true;atual();return}catch(_){}}cheio=false},400)}
 let cheio=false;const semImg=m=>({...m,evid:[],bol:{...m.bol,bordero:[]}});
-try{const d=JSON.parse(localStorage.getItem(CH));if(d)S={tab:d.tab==='cmp'?'cmp':'mapa',map:lerMapa(d.map),cmp:lerCmp(d.cmp),cmap:d.cmap?lerMapa(d.cmap):null,ed:d.ed==='outra'?'outra':'prop'}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(CH));if(d){const ce=d.cemps||d.cmap?lerEmps({emps:d.cemps,map:d.cmap}):null,em=lerEmps(d),ix=(v,l)=>Number.isInteger(v)&&v>=0&&l&&v<l.length?v:0;S=atalhos({tab:d.tab==='cmp'?'cmp':'mapa',emps:em,grupo:typeof d.grupo==='string'?d.grupo:'',ei:ix(d.ei,em),cemps:ce,cgrupo:typeof d.cgrupo==='string'?d.cgrupo:'',ci:ix(d.ci,ce),cmp:ce?lerCmp(d.cmp,ce):novoCmp(),ed:d.ed==='outra'?'outra':'prop'})}}catch(e){}
 const get=p=>p.split('.').reduce((o,k)=>o[k],S),set=(p,v)=>{const a=p.split('.'),k=a.pop();a.reduce((o,x)=>o[x],S)[k]=v};
 
 const TI={money:['R$','pre','decimal'],pct:['%','','decimal'],int:['','','numeric'],dias:['dias','','numeric'],text:['','','text'],email:['','','email'],tel:['','','tel'],date:['','','']};
@@ -765,6 +834,14 @@ const tot=(l,k)=>`<div class="tot"><span>${l}</span>${out(k)}</div>`;
 const sec=(id,t,sub,b)=>`<details class="sec" data-s="${id}" ${ab.has(id)?'open':''}><summary>${t}<span class="sub">${sub?out(sub):''}</span></summary><div class="body">${b}</div></details>`;
 const faixa=p=>`<div class="faixa">Mesma taxa de <input type="text" inputmode="numeric" value="2" data-fa="de" aria-label="Da parcela"> a <input type="text" inputmode="numeric" value="6" data-fa="ate" aria-label="Até a parcela">x: <input class="w" type="text" inputmode="decimal" data-fa="t" placeholder="%" aria-label="Taxa da faixa"> <button type="button" class="btn s" data-a="faixa" data-p="${p}">Aplicar</button></div>`;
 
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const ditado=(p,l,ph)=>`<textarea data-k="${p}" data-t="text" aria-label="${l}" placeholder="${ph}">${esc(get(p))}</textarea><div class="voz"><button type="button" class="btn s" data-voz="${p}">${micro}<span>Falar</span></button><p class="hint" data-vst="${p}">Toque, fale e o texto aparece no campo.</p></div>`;
+const micro='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg>';
+const chips=(l,at,ac)=>`<div class="chips" role="group" aria-label="Empresas">${l.map((m,i)=>`<button type="button" data-a="${ac}" data-i="${i}" aria-pressed="${i===at}"><span data-ne="${i}">${esc(nomeEmp(m,i))}</span></button>`).join('')}</div>`;
+/* volume e taxas de link, recorrência, e-commerce, crediário e venda digitada */
+function canal(k){const o=S.map.tec[k],b='map.tec.'+k;return f('Volume/mês',b+'.vol','money',{full:1})+seg('As taxas são as mesmas informadas nas adquirentes?',b+'.cond',[['mesmas','Sim, as mesmas'],['outras','Não, são outras']])+
+ (o.cond==='outras'?`<div class="full"><p class="hint" style="margin-bottom:6px">Informe a taxa final (com antecipação, se houver) e só o volume que não foi lançado nas adquirentes.</p><div class="tr h"><span></span><span>Taxa</span><span>Volume/mês</span><span>Custo</span></div>${o.fx.map((x,j)=>`<div class="tr"><span class="m">${['À vista','2-6x','7-12x'][j]}</span>${inp(`${b}.fx.${j}.t`,'pct',{al:'Taxa '+FX[j]})}${inp(`${b}.fx.${j}.v`,'money',{al:'Volume '+FX[j]})}<span class="c">${out(`k${k}${j}`)}</span></div>`).join('')}</div>`
+ :seg('Esse volume já está somado nas adquirentes?',b+'.soma',[['s','Sim'],['n','Não, somar à parte']])+(o.soma==='n'?'<p class="hint full">O custo usa a taxa média de crédito das adquirentes.</p>':''))+`<p class="hint full" data-o="k${k}"></p>`}
 function vAdq(a,i){const b=`map.adqs.${i}`,ult=Math.max(0,...a.tx.map((x,j)=>x.t||x.v?j:0)),n=mais[i]||ult>12?NX:13;
  return`<div class="card"><header><b>${esc(a.nome)||'Adquirente '+(i+1)}</b>${S.map.adqs.length>1?`<button type="button" class="btn s del" data-a="delAdq" data-i="${i}">Remover</button>`:''}</header><div class="g">
  ${f('Nome da adquirente',b+'.nome','text',{full:1})}
@@ -786,19 +863,20 @@ function vTec(){const T=S.map.tec,b='map.tec.',tk=(k,n,c='')=>`<div class="tec">
  const eq=k=>f('Quantidade',b+k+'.q','int',{ob:1})+f('Custo mensal por máquina',b+k+'.c','money',{ob:1});
  return tk('pos','PÓS',eq('pos'))+tk('smart','Smart',eq('smart'))+
  tk('tef','TEF',f('Quantidade',b+'tef.q','int',{ob:1})+f('Pinpad, por unidade/mês',b+'tef.pin','money',{ob:1})+f('Conexão, total/mês',b+'tef.con','money',{ob:1})+f('Conciliador, total/mês',b+'tef.conc','money',{ob:1})+f('Software house, total/mês',b+'tef.sh','money',{ob:1})+f('Nome da software house',b+'tef.shNome')+f('Nome do técnico',b+'tef.tecNome')+f('Telefone',b+'tef.tecTel','tel')+f('E-mail',b+'tef.tecEmail','email',{full:1}))+
- tk('link','Link de pagamento',f('Nome da ADQ do link',b+'link.adq','text',{full:1})+seg('Antecipa?',b+'link.ant',SN))+
- tk('rec','Recorrência',f('Nome da ADQ da recorrência',b+'rec.adq','text',{full:1}))+tk('cred','Crediário')+
- tk('eco','E-commerce',seg('Como vende?',b+'eco.tipo',[['market','Marketplace'],['proprio','E-commerce próprio']])+(T.eco.tipo==='market'?f('Qual marketplace?',b+'eco.market','text',{full:1}):T.eco.tipo==='proprio'?f('Gateway de pagamento',b+'eco.gateway','text',{full:1}):''))+
- tk('dig','Venda digitada')+tot('Total de máquinas','tq')+tot('Custo mensal de equipamentos','g1')}
+ tk('link','Link de pagamento',f('Nome da ADQ do link',b+'link.adq','text',{full:1})+seg('Antecipa?',b+'link.ant',SN)+canal('link'))+
+ tk('rec','Recorrência',f('Nome da ADQ da recorrência',b+'rec.adq','text',{full:1})+canal('rec'))+tk('cred','Crediário',canal('cred'))+
+ tk('eco','E-commerce',seg('Como vende?',b+'eco.tipo',[['market','Marketplace'],['proprio','E-commerce próprio']])+(T.eco.tipo==='market'?f('Qual marketplace?',b+'eco.market','text',{full:1}):T.eco.tipo==='proprio'?f('Gateway de pagamento',b+'eco.gateway','text',{full:1}):'')+canal('eco'))+
+ tk('dig','Venda digitada',canal('dig'))+tot('Total de máquinas','tq')+tot('Custo mensal de equipamentos','g1')+tot('Custo mensal dos canais de venda','gk')}
 
 const vPix=(k,n)=>`<h3>${n}</h3><div class="g">${seg('Tipo de tarifa',`map.pix.${k}.tipo`,[['pct','% do volume'],['fixo','R$ por Pix']])}
  ${f('Taxa',`map.pix.${k}.t`,S.map.pix[k].tipo==='pct'?'pct':'money',{full:1})}${f('Quantidade/mês',`map.pix.${k}.q`,'int')}${f('Volume/mês',`map.pix.${k}.v`,'money')}</div>${tot('Custo','x'+k)}`;
 
 function vMapa(){const m=S.map,B=m.bol;return`<div class="tools"><label class="btn s">Abrir PDF já exportado<input type="file" accept="application/pdf,.pdf" data-file="mapa" hidden></label><button type="button" class="btn s del" data-a="novo">Novo cliente</button></div>
- ${sec('cli','Cliente e recebimentos','fat',`<div class="g">${f('Razão social','map.cli.razao','text',{full:1,ob:1})}${f('CNPJ','map.cli.cnpj','text',{full:1})}${f('Quantas empresas no grupo?','map.cli.empresas','int',{full:1})}${f('Faturamento mensal','map.cli.fat','money')}${f('Ticket médio','map.cli.ticket','money')}${f('Data da reunião','map.cli.data','date')}${f('Responsável','map.cli.gerente','text')}</div>
+ <div class="card emp"><header><b>${S.emps.length>1?'Empresas do grupo':'Empresa'}</b><button type="button" class="btn s" data-a="addEmp">+ Adicionar empresa</button></header>${chips(S.emps,S.ei,'emp')}${S.emps.length>1?`<div class="g" style="margin-top:12px">${f('Nome do grupo (opcional)','grupo','text',{full:1})}</div><button type="button" class="btn s del" data-a="delEmp" style="margin-top:10px">Remover empresa aberta</button>`:'<p class="hint" style="margin-top:8px">Se o grupo tem mais de uma empresa, adicione aqui. Cada uma tem seu próprio mapeamento.</p>'}</div>
+ ${sec('cli','Cliente e recebimentos','fat',`<div class="g">${seg('Já tem conta no banco?','map.cli.conta',[['s','Sim'],['n','Não, é prospecção']])}${f('Razão social','map.cli.razao','text',{full:1,ob:1})}${f('CNPJ','map.cli.cnpj','text',{full:1})}${f('Quantas empresas no grupo?','map.cli.empresas','int',{full:1})}${f('Faturamento mensal','map.cli.fat','money')}${f('Ticket médio','map.cli.ticket','money')}${f('Data da reunião','map.cli.data','date')}${f('Especialista','map.cli.esp','text')}${f('Nome do financeiro','map.cli.finNome','text')}${f('Telefone do financeiro','map.cli.finTel','tel')}</div>
   <h3>% por modalidade</h3><div class="g">${MODS.map(([k,n])=>`<div class="f q"><label for="i-map.mod.${k}">${n}</label>${inp('map.mod.'+k,'pct')}<p class="hint" data-o="m${k}"></p></div>`).join('')}</div>${tot('Soma das modalidades','msum')}`)}
  ${sec('adq','Adquirentes (ADQ)','g0',m.adqs.map(vAdq).join('')+`<button type="button" class="btn" data-a="addAdq">+ Adicionar adquirente</button><p class="hint" data-o="advol" style="margin-top:10px"></p>`)}
- ${sec('tec','Tecnologia','g1',vTec())}
+ ${sec('tec','Tecnologia e canais de venda','gt',vTec())}
  ${sec('pix','Pix','g2',vPix('env','Pix envio')+vPix('rec','Pix recebimento')+tot('Custo mensal de Pix total','g2'))}
  ${sec('bol','Boletos','gb',`${BOL.map(([k,n])=>`<div class="g" style="margin-bottom:10px">${f(n+' (custo)',`map.bol.${k}.c`,'money')}${f('Quantidade/mês',`map.bol.${k}.q`,'int')}</div>`).join('')}${tot('Custo mensal de boletos','g3')}
   <div class="g" style="margin-top:16px">${seg('Protesto','map.bol.protesto',[['manual','Manual'],['auto','Automático']])}${seg('Baixa','map.bol.baixa',[['manual','Manual'],['auto','Automática']])}${B.baixa==='auto'?f('Prazo da baixa automática','map.bol.baixaDias','dias',{ob:1,full:1}):''}
@@ -807,105 +885,145 @@ function vMapa(){const m=S.map,B=m.bol;return`<div class="tools"><label class="b
   ${B.desc==='s'?tot('Custo mensal do desconto','g4')+`<h3>Borderô da última operação</h3><label class="btn s">Anexar imagem<input type="file" accept="image/*" multiple data-file="bordero" hidden></label><div class="th">${B.bordero.map((x,i)=>`<figure><img src="${x.d}" alt="Borderô ${i+1}"><button type="button" class="btn s del" data-a="delImg" data-i="${i}">Remover</button></figure>`).join('')}</div>`:''}`)}
  ${sec('pag','Pagamentos','g5',`<div class="g">${f('Volume mensal','map.pag.vol','money')}${f('Quantidade de títulos','map.pag.q','int')}${f('Tarifa por título (opcional)','map.pag.tar','money',{full:1})}${seg('Usa DDA?','map.pag.dda',SN,{full:false})}${seg('Usa sistema próprio?','map.pag.sis',SN,{full:false})}${seg('Paga em lote?','map.pag.lote',SN)}${seg('Quem faz os pagamentos?','map.pag.quem',[['func','Pessoa dedicada'],['socio','Sócio/administrador']])}</div>`)}
  ${sec('fopa','Folha de pagamento (FOPA)','g6',`<div class="g">${f('Quantos funcionários?','map.fopa.func','int')}${f('Tarifa por crédito (opcional)','map.fopa.tar','money')}${seg('Tem temporários ou CNPJ?','map.fopa.temp',SN)}${m.fopa.temp==='s'?f('Quantos?','map.fopa.tempQ','int',{full:1}):''}${f('Volume da folha mensal','map.fopa.vol','money',{full:1})}${f('Nos meses de maior faturamento','map.fopa.volMax','money')}${f('Nos meses de menor faturamento','map.fopa.volMin','money')}</div>`)}
- ${sec('obs','Observações','',`<textarea data-k="map.obs" data-t="text" aria-label="Observações" placeholder="Dores, próximos passos, o que ficou de enviar">${esc(m.obs)}</textarea>`)}
+ ${sec('obs','Observações','',ditado('map.obs','Observações','Dores, próximos passos, o que ficou de enviar'))}
  ${sec('evi','Evidências (opcional)','evn',`<p class="hint">Fotos ou prints, como extrato, fatura da adquirente ou tela de tarifas. Saem no fim do PDF, uma por página.</p><label class="btn s" style="margin-top:10px">Anexar evidência<input type="file" accept="image/*" multiple data-file="evid" hidden></label>${m.evid.map((x,i)=>`<div class="ev"><img src="${x.d}" alt="Evidência ${i+1}"><div>${f('Descrição (opcional)',`map.evid.${i}.t`,'text')}<button type="button" class="btn s del" data-a="delEv" data-i="${i}">Remover</button></div></div>`).join('')}`)}
  <p class="alert" id="cheio" hidden>As imagens não couberam no rascunho deste aparelho. Exporte o PDF antes de fechar o app para não perdê-las.</p>
- <div class="card" style="background:#fff"><header><b>Resumo dos custos mensais</b></header><div id="resumo"></div></div>
- <p class="priv">Os dados ficam só neste aparelho e no PDF. Nada é enviado para a internet.</p>`}
+ <div class="card" style="background:#fff"><header><b>Resumo dos custos mensais</b></header><div id="resumo"></div></div><div id="grp"></div>
+ <p class="priv">Os dados ficam só neste aparelho e no PDF. A exceção é o ditado por voz: o áudio é transcrito pelo serviço do navegador (Google ou Apple).</p>`}
 
 function linhaOf(x,k,campo,t,sub){return`<div class="or"><div><b>${x.n}</b><small>${sub}</small></div>${campo}<span>${out('e'+x.id)}</span></div>`}
-function vCmp(){const m=S.cmap;const imp=`<div class="drop" id="drop"><p>${m?`Mapeamento carregado: <b>${esc(m.cli.razao)||'cliente sem nome'}</b>`:'<b>Insira o PDF exportado no Mapeamento</b><br>Os dados do cliente entram sozinhos.'}</p><label class="btn p">${m?'Trocar PDF':'Escolher PDF'}<input type="file" accept="application/pdf,.pdf" data-file="cmp" hidden></label>${S.map.cli.razao?` <button type="button" class="btn" data-a="usar" style="margin-top:8px">Usar o cliente do menu 1</button>`:''}</div>`;
+function vCmp(){const m=S.cmap,E=S.cemps;const imp=`<div class="drop" id="drop"><p>${m?`Mapeamento carregado: <b>${esc(nomeGrupo(S.cgrupo,E))}</b>`:'<b>Insira o PDF exportado no Mapeamento</b><br>Os dados do cliente entram sozinhos.'}</p><label class="btn p">${m?'Trocar PDF':'Escolher PDF'}<input type="file" accept="application/pdf,.pdf" data-file="cmp" hidden></label>${S.emps[0].cli.razao?` <button type="button" class="btn" data-a="usar" style="margin-top:8px">Usar o cliente do menu 1</button>`:''}</div>`;
  if(!m)return imp+'<p class="priv">O arquivo é lido no próprio aparelho. Nada é enviado para a internet.</p>';
- const c=S.cmp,k=S.ed,o=c[k],b='cmp.'+k,L=linhas(m,c.fora),by=id=>L.find(x=>x.id===id);
- const at=x=>x?(x.ok?'hoje '+mostraTaxa(x.taxa,x.un):'custo atual incompleto'):'';
- const tx=L.filter(x=>x.g==='Cartões'),pix=L.filter(x=>x.g==='Pix'),bol=L.filter(x=>x.g==='Boletos');
- const ln=(x,p,t,extra='')=>linhaOf(x,k,inp(p,t,{al:'Proposta '+x.n}),t,extra+at(x));
+ const c=S.cmp,k=S.ed,o=S.of[k],b='of.'+k,L=linhas(m,S.of.fora),n=E.length;
+ /* mostra também as linhas que só existem em outra empresa, para a cópia de condições sair completa */
+ E.forEach((e,j)=>{if(j!==S.ci)linhas(e,c.e[j].fora).forEach(x=>{if(!L.some(y=>y.id===x.id))L.push({...x,v:0,q:0,falta:0,custo:0,ok:false,ausente:1})})});
+ const por=x=>x.i??(x.canal?CAN.findIndex(y=>y[0]===x.canal)*9+(x.j||0):BOL.findIndex(y=>y[0]===x.id));L.sort((x,y)=>GR.indexOf(x.g)-GR.indexOf(y.g)||(['Cartões','Canais de venda','Boletos'].includes(x.g)?por(x)-por(y):0));
+ const by=id=>L.find(x=>x.id===id),at=x=>x.ausente?'sem movimento nesta empresa':x.ok?'hoje '+mostraTaxa(x.taxa,x.un):'custo atual incompleto';
+ const G=g=>L.filter(x=>x.g===g),tx=G('Cartões'),can=G('Canais de venda'),pix=G('Pix'),bol=G('Boletos');
+ const ln=(x,p,t)=>linhaOf(x,k,inp(p,t,{al:'Proposta '+x.n}),t,(x.canal&&!x.ausente?brl(x.v)+'<br>':'')+at(x));
  const cab='<div class="or h"><span>Serviço</span><span>Oferta</span><span>Economia</span></div>';
- const eq=[];for(const id of['pos','smart']){const x=by(id),n=x.n;eq.push(`<div class="g" style="margin-bottom:10px">${f(n+': quantidade',`${b}.${id}Q`,'int',{ph:x.vazio?'0':dec(x.q)})}${f(n+': R$ por máquina',`${b}.${id}C`,'money',{ph:x.vazio?'não usa hoje':'hoje '+dec(z(x.taxa))})}</div>`)}
+ const eq=[];for(const id of['pos','smart']){const x=by(id);eq.push(`<div class="g" style="margin-bottom:10px">${f(x.n+': quantidade',`${b}.${id}Q`,'int',{ph:x.vazio?'0':dec(x.q)})}${f(x.n+': R$ por máquina',`${b}.${id}C`,'money',{ph:x.vazio?'não usa hoje':'hoje '+dec(z(x.taxa))})}</div>`)}
  return imp+`
- ${sec('ap','Apresentação','',`<div class="g">${seg('Vou apresentar para','cmp.para',[['socio','Sócio'],['financeiro','Financeiro'],['consultor','Consultor']])}${f('Nome de quem recebe','cmp.paraNome')}${f('Responsável pela proposta','cmp.gerente')}${f('Data','cmp.data','date')}${f('Validade da proposta','cmp.validade','date')}</div>`)}
- <div class="card" style="background:#fff"><label class="tk"><input type="checkbox" data-chk="cmp.usaOutra" ${c.usaOutra?'checked':''}>Comparar também com outra oferta</label>
- ${c.usaOutra?`<div class="g">${seg('Preenchendo agora','ed',[['prop','Nossa proposta'],['outra','Outra oferta']])}</div>`:''}<div class="g" style="margin-top:8px">${f('Nome que aparece no PDF',b+'.nome','text',{full:1})}</div>
+ ${sec('ap','Apresentação','',`<div class="g">${seg('Vou apresentar para','cmp.para',[['socio','Sócio'],['financeiro','Financeiro'],['consultor','Consultor']])}${f('Nome de quem recebe','cmp.paraNome','text',{full:1})}${f('Gerente (opcional)','cmp.gerente')}${f('Especialista Cash (opcional)','cmp.espCash')}${f('Data','cmp.data','date')}${f('Validade da proposta','cmp.validade','date')}</div>`)}
+ <div class="card emp"><label class="tk"><input type="checkbox" data-chk="cmp.usaOutra" ${c.usaOutra?'checked':''}>Comparar também com outra oferta</label>
+ ${c.usaOutra?`<div class="g">${seg('Preenchendo agora','ed',[['prop','Nossa proposta'],['outra','Outra oferta']])}</div>`:''}<div class="g" style="margin-top:8px">${f('Nome que aparece no PDF',k==='prop'?'cmp.nomeProp':'cmp.nomeOutra','text',{full:1})}</div>
+ ${n>1?`<div class="lab" style="margin:14px 0 6px">Condições da empresa</div>${chips(E,S.ci,'cemp')}<button type="button" class="btn s" data-a="copiar" style="margin-top:10px">Copiar estas condições para as outras</button>`:''}
  <p class="hint" style="margin-top:10px">Campo vazio mantém o custo atual. Se for isento, digite 0.</p></div>
- ${sec('otx','Cartões','q0',`${m.adqs.length>1?`<h3>Adquirentes que entram na troca</h3>${m.adqs.map((a,i)=>`<label class="tk"><input type="checkbox" data-fora="${i}" ${c.fora.includes(i)?'':'checked'}>${esc(a.nome)||'Adquirente '+(i+1)}</label>`).join('')}`:''}
+ ${sec('otx','Cartões','q0',`${m.adqs.length>1?`<h3>Adquirentes que entram na troca</h3>${m.adqs.map((a,i)=>`<label class="tk"><input type="checkbox" data-fora="${i}" ${S.of.fora.includes(i)?'':'checked'}>${esc(a.nome)||'Adquirente '+(i+1)}</label>`).join('')}`:''}
   <div class="g">${seg('Prazo de recebimento',b+'.prazo',['D0','D1','D2','D30'].map(x=>[x,x]))}${seg('Antecipação',b+'.ant',[['nao','Sem antecipação'],['auto','Automática']])}${o.ant==='auto'?f('Taxa de antecipação ao mês',b+'.antTaxa','pct',{ob:1,full:1}):''}</div>
-  ${tx.length?`<h3>Taxas oferecidas</h3>${faixa(b+'.tx')}${cab}${tx.map(x=>linhaOf(x,k,inp(`${b}.tx.${x.i}`,'pct',{al:'Taxa '+x.n}),'pct',`${brl(x.v||x.falta)}<br>${x.ok?'taxa final hoje '+pct(x.taxa):'sem taxa atual'}`)).join('')}`:'<p class="hint" style="margin-top:12px">O mapeamento não tem volume de cartões.</p>'}`)}
+  ${tx.length?`<h3>Taxas oferecidas</h3>${faixa(b+'.tx')}${cab}${tx.map(x=>linhaOf(x,k,inp(`${b}.tx.${x.i}`,'pct',{al:'Taxa '+x.n}),'pct',x.ausente?at(x):`${brl(x.v||x.falta)}<br>${x.ok?'taxa final hoje '+pct(x.taxa):'sem taxa atual'}`)).join('')}`:'<p class="hint" style="margin-top:12px">O mapeamento não tem volume de cartões.</p>'}`)}
+ ${can.length?sec('oca','Canais de venda','qk','<p class="hint" style="margin-bottom:10px">Informe a taxa final, com antecipação se houver.</p>'+cab+can.map(x=>x.mix?linhaOf(x,k,'<span class="hint">segue as taxas de cartão</span>','',(x.ausente?'':brl(x.v)+'<br>')+at(x)):ln(x,`${b}.can.${x.canal}.${x.j}`,'pct')).join('')):''}
  ${sec('oeq','Equipamentos','q1',eq.join('')+`<div class="g">${f('TEF: quantidade',b+'.tefQ','int',{ph:dec(z(by('tefpin').q))})}${[['tefPin','Pinpad, por unidade','tefpin'],['tefCon','Conexão, total','tefcon'],['tefConc','Conciliador, total','tefconc'],['tefSh','Software house, total','tefsh']].map(([p,n,id])=>f('TEF: '+n,b+'.'+p,'money',{ph:by(id).vazio?'não usa hoje':'hoje '+dec(z(by(id).taxa))})).join('')}</div>`)}
  ${pix.length?sec('opx','Pix','q2',pix.map(x=>{const p=x.id==='pixenv'?'pixEnv':'pixRec';return`<div class="g">${seg(x.n+': tipo de tarifa',`${b}.${p}.tipo`,[['pct','% do volume'],['fixo','R$ por Pix']])}</div>`+ln(x,`${b}.${p}.t`,o[p].tipo==='pct'?'pct':'money')}).join('')):''}
  ${bol.length||by('desc')?sec('obo','Boletos','q3',cab+bol.map(x=>ln(x,`${b}.${x.id}`,'money')).join('')+(by('desc')?ln(by('desc'),b+'.desc','pct'):'')):''}
  ${by('pag')||by('fol')?sec('opf','Pagamentos e folha','q5',cab+(by('pag')?ln(by('pag'),b+'.pagTar','money'):'')+(by('fol')?ln(by('fol'),b+'.folTar','money'):'')):''}
- ${sec('oob','Condições e observações','',`<textarea data-k="cmp.obs" data-t="text" aria-label="Condições" placeholder="Contrapartidas, prazos de implantação, isenções">${esc(c.obs)}</textarea>`)}
+ ${sec('oob','Condições e observações','',ditado('cmp.obs','Condições','Contrapartidas, prazos de implantação, isenções'))}
  <div id="res"></div>`}
 
-function vRes(){const m=S.cmap,c=S.cmp,R=comparar(m,c),o=R.of.prop,g=o.eco>=0,ser=[['Atual','--atual',x=>x.custo],...R.ofs.map(k=>[c[k].nome,'--'+k,x=>x.of[k].custo])];
+function vRes(){const m=S.cmap,c=visao(S.cmp,S.ci),Gr=grupoCmp(S.cemps,S.cmp),n=S.cemps.length,R=Gr.Rs[S.ci],o=R.of.prop,tg=Gr.of.prop,ser=[['Atual','--atual',x=>x.custo],...R.ofs.map(k=>[c[k].nome,'--'+k,x=>x.of[k].custo])];
+ const kpi=(q,at)=>`<div class="hero ${q.eco>=0?'':'neg'}"><div><span>${q.eco>=0?'Economia por mês':'Custo adicional por mês'}</span><strong>${brl(Math.abs(q.eco))}</strong></div><div><span>${q.eco>=0?'Economia por ano':'Custo adicional por ano'}</span><strong>${brl(Math.abs(q.ano))}</strong></div><p>Hoje ${brl(at)} por mês. Com a proposta ${brl(q.total)}. ${q.eco>=0?'Redução':'Aumento'} de ${dec(Math.abs(q.pct),1)}%.</p></div>`;
+ const df=difer(R.L),pt=l=>l.map(({x,d})=>`<div class="pt ${d<0?'neg':''}"><div><b>${nomeLinha(x)}</b><small>${explica(x)}</small></div><div><b>${brl(Math.abs(d))}</b><small>${brl(Math.abs(d)*12)} por ano</small></div></div>`).join(''),ga=df.filter(a=>a.d>0),pe=df.filter(a=>a.d<0);
  const gs=GR.filter(n=>R.L.some(x=>x.g===n)),val=(n,fn)=>R.L.filter(x=>x.g===n).reduce((s,x)=>s+fn(x),0),mx=Math.max(1e-9,...gs.flatMap(n=>ser.map(s=>val(n,s[2]))));
  const bar=(v,mx,cor)=>`<div class="l"><span class="t"><i style="width:${Math.max(.5,v/mx*100)}%;background:var(${cor})"></i></span>${brl(v)}</div>`;
- const vl=n=>brl(n).replace('R$ ','');const fx=fluxo(m),fm=Math.max(1e-9,...fx.ent.map(x=>x[1]));
- return`<div class="card" style="background:#fff"><header><b>Resultado</b></header><div class="kpi"><div class="big"><span>${g?'Economia mensal':'Custo adicional mensal'}</span><strong class="${g?'up':'dn'}">${brl(Math.abs(o.eco))}</strong></div><div><span>Em 12 meses</span><strong>${brl(Math.abs(o.ano))}</strong></div><div><span>${g?'Redução':'Aumento'}</span><strong>${dec(Math.abs(o.pct),1)}%</strong></div></div>
- ${c.usaOutra?`<p class="hint" style="margin-bottom:12px">${esc(c.outra.nome)}: ${R.of.outra.eco>=0?'economia':'custo adicional'} de ${brl(Math.abs(R.of.outra.eco))} por mês.</p>`:''}
+ const fx=fluxo(m),fm=Math.max(1e-9,...fx.ent.map(x=>x[1]));
+ const vl=n=>brl(n).replace('R$ ','');
+ return`<div class="card" style="background:#fff">${n>1?`<header><b>Resultado do grupo</b></header>${kpi(tg,Gr.atual)}<div class="tw"><table><thead><tr><th>Empresa (R$ por mês)</th><th>Hoje</th><th>Proposta</th><th>Economia</th></tr></thead><tbody>${Gr.Rs.map((r,i)=>`<tr><td>${esc(nomeEmp(S.cemps[i],i))}</td><td>${vl(r.atual)}</td><td>${vl(r.of.prop.total)}</td><td>${vl(r.of.prop.eco)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total do grupo</td><td>${vl(Gr.atual)}</td><td>${vl(tg.total)}</td><td>${vl(tg.eco)}</td></tr></tfoot></table></div>
+ <h3 style="margin-top:26px;font-size:17px">${esc(nomeEmp(m,S.ci))}</h3>`:'<header><b>Resultado</b></header>'}${kpi(o,R.atual)}
+ ${S.cmp.usaOutra?`<p class="hint" style="margin-bottom:12px">${esc(S.cmp.nomeOutra)}: ${R.of.outra.eco>=0?'economia':'custo adicional'} de ${brl(Math.abs(R.of.outra.eco))} por mês.</p>`:''}
  ${R.av.length?`<div class="alert"><b>Atenção</b><ul>${R.av.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
+ ${ga.length?'<h3>Onde o cliente economiza</h3>'+pt(ga):''}${pe.length?'<h3>Onde a proposta custa mais</h3>'+pt(pe):''}
  <h3>Custo mensal por serviço</h3><div class="leg">${ser.map(s=>`<span><i style="background:var(${s[1]})"></i>${esc(s[0])}</span>`).join('')}</div>${gs.map(n=>`<div class="bar"><b>${n}</b>${ser.map(s=>bar(val(n,s[2]),mx,s[1])).join('')}</div>`).join('')}
  <h3>Detalhe por linha (R$ por mês)</h3><div class="tw"><table><thead><tr><th>Serviço</th><th>Atual</th>${R.ofs.map(k=>`<th>${k==='prop'?'Proposta':'Outra'}</th>`).join('')}<th>Economia</th></tr></thead><tbody>${gs.map(n=>`<tr class="gr"><td>${n}</td><td>${vl(val(n,x=>x.custo))}</td>${R.ofs.map(k=>`<td>${vl(val(n,x=>x.of[k].custo))}</td>`).join('')}<td>${vl(val(n,x=>x.custo-x.of.prop.custo))}</td></tr>`+R.L.filter(x=>x.g===n).map(x=>`<tr><td>${x.n}${x.of.prop.mant&&!x.vazio?' *':''}</td><td>${vl(x.custo)}</td>${R.ofs.map(k=>`<td>${vl(x.of[k].custo)}</td>`).join('')}<td>${vl(x.custo-x.of.prop.custo)}</td></tr>`).join('')).join('')}</tbody><tfoot><tr><td>Total</td><td>${vl(R.atual)}</td>${R.ofs.map(k=>`<td>${vl(R.of[k].total)}</td>`).join('')}<td>${vl(o.eco)}</td></tr></tfoot></table></div>${o.mant?'<p class="hint" style="margin-top:8px">* Sem nova condição: custo atual mantido.</p>':''}
  ${fx.te?`<h3>Fluxo transacional mensal (R$)</h3>${fx.ent.map(x=>`<div class="bar"><b>${x[0]}</b>${bar(x[1],fm,'--atual')}</div>`).join('')}<div class="tw"><table><thead><tr><th></th><th>Atual</th><th>Proposta</th></tr></thead><tbody><tr><td>Entradas</td><td>${vl(fx.te)}</td><td>${vl(fx.te)}</td></tr><tr><td>Pagamentos</td><td>${vl(-fx.pg)}</td><td>${vl(-fx.pg)}</td></tr><tr><td>Folha</td><td>${vl(-fx.fo)}</td><td>${vl(-fx.fo)}</td></tr><tr><td>Custos transacionais</td><td>${vl(-fx.cu)}</td><td>${vl(-fx.cu+o.eco)}</td></tr></tbody><tfoot><tr><td>Saldo estimado</td><td>${vl(fx.saldo)}</td><td>${vl(fx.saldo+o.eco)}</td></tr></tfoot></table></div>`:''}</div>`}
 
 function atual(){const O={},m=S.map;
- if(S.tab==='mapa'){const L=linhas(m),G=Object.fromEntries(porGrupo(L,x=>x.custo)),fa=num(m.cli.fat);GR.forEach((g,i)=>O['g'+i]=brl(G[g]));O.gb=brl(G.Boletos+G['Desconto de boletos']);O.fat=fa?brl(fa):'';
+ if(S.tab==='mapa'){const L=linhas(m),G=Object.fromEntries(porGrupo(L,x=>x.custo)),fa=num(m.cli.fat);['Cartões','Equipamentos','Pix','Boletos','Desconto de boletos','Pagamentos','Folha'].forEach((g,i)=>O['g'+i]=brl(G[g]));O.gk=brl(G['Canais de venda']);O.gt=brl(G.Equipamentos+G['Canais de venda']);O.gb=brl(G.Boletos+G['Desconto de boletos']);O.fat=fa?brl(fa):'';
   let s=0;MODS.forEach(([k])=>{const t=z(tax(m.mod[k]));s+=t;O['m'+k]=fa&&t?brl(fa*t/100):''});O.msum=dec(s)+'%'+(s?Math.abs(s-100)<.05?' (certo)':s<100?` (faltam ${dec(100-s)}%)`:` (passou ${dec(s-100)}%)`:'');
   let va=0;m.adqs.forEach((a,i)=>{const c=calcAdq(a,m.crit);va+=c.vol;O[`a${i}v`]=brl(c.vol);O[`a${i}t`]=brl(c.custo)+(c.vol&&c.custo?` (${pct(c.custo/c.vol*100)})`:'');c.l.forEach(x=>{O[`a${i}c${x.i}`]=x.ef!=null&&z(x.v)?brl(x.custo):x.ef==null&&z(x.v)?'falta taxa':'';O[`a${i}e${x.i}`]=x.ef!=null&&a.ant==='auto'&&x.i?'final '+pct(x.ef):''})});
   const esp=fa&&tax(m.mod.adq)?fa*tax(m.mod.adq)/100:0;O.advol=esp&&va?`Volume lançado: ${brl(va)}. Pelo faturamento e pelo % de ADQ, o esperado é ${brl(esp)}.`:'';
+  for(const[k]of CAN){const o=m.tec[k];if(!o.on)continue;const ls=L.filter(x=>x.canal===k),t=num(o.vol);if(o.cond==='outras'){ls.forEach(x=>O[`k${k}${x.j}`]=x.taxa==null?'falta taxa':x.v?brl(x.custo):'');const sm=ls.reduce((s,x)=>s+x.v,0);O['k'+k]=t!=null&&Math.abs(t-sm)>.01?`Distribua o volume total nas faixas: ${brl(sm)} de ${brl(t)}.`:''}else if(ls[0])O['k'+k]=ls[0].ok?`Custo: ${brl(ls[0].custo)} por mês, pela taxa média de ${pct(ls[0].taxa)}.`:'Falta lançar volume e taxa de crédito nas adquirentes para calcular.'}
   O.tq=dec(['pos','smart','tef'].reduce((s,k)=>s+(m.tec[k].on?z(num(m.tec[k].q)):0),0));for(const k of['env','rec']){const x=L.find(y=>y.id==='pix'+k);O['x'+k]=x&&x.ok?brl(x.custo):'-'}
-  O.evn=m.evid.length?m.evid.length+(m.evid.length>1?' imagens':' imagem'):'';$('#cheio').hidden=!cheio;const t=totalMapa(m);O.ft=brl(t);$('#resumo').innerHTML=GR.map((g,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${g}</span><b>${brl(G[g])}</b></div>`).join('')+`<div class="tot"><span>Custo total por mês</span><span>${brl(t)}</span></div><p class="hint" style="margin-top:8px">${brl(t*12)} por ano${fa?`, ${pct(t/fa*100)} do faturamento`:''}.</p>`;
+  O.evn=m.evid.length?m.evid.length+(m.evid.length>1?' imagens':' imagem'):'';$('#cheio').hidden=!cheio;const t=totalMapa(m),TE=S.emps.map(totalMapa),tg=TE.reduce((a,b)=>a+b,0),ne=S.emps.length;O.ft=brl(tg);$('#grp').innerHTML=ne>1?`<div class="card" style="background:#fff"><header><b>Total do grupo</b></header>${S.emps.map((e,i)=>`<div class="li"><span>${esc(nomeEmp(e,i))}${e.cli.conta==='n'?' (prospecção)':''}</span><b>${brl(TE[i])}</b></div>`).join('')}<div class="tot"><span>Custo total por mês</span><span>${brl(tg)}</span></div><p class="hint" style="margin-top:8px">${brl(tg*12)} por ano, somando ${ne} empresas.</p></div>`:'';document.querySelectorAll('[data-ne]').forEach(x=>x.textContent=nomeEmp(S.emps[x.dataset.ne],+x.dataset.ne));$('#resumo').innerHTML=GR.map((g,i)=>`<div class="li"><span>${g}</span><b>${brl(G[g])}</b></div>`).join('')+`<div class="tot"><span>Custo total por mês</span><span>${brl(t)}</span></div><p class="hint" style="margin-top:8px">${brl(t*12)} por ano${fa?`, ${pct(t/fa*100)} do faturamento`:''}.</p>`;
   const h=document.querySelectorAll('[data-s=adq] .card>header b');m.adqs.forEach((a,i)=>h[i]&&(h[i].textContent=a.nome||'Adquirente '+(i+1)))
- }else if(S.cmap){const R=comparar(S.cmap,S.cmp),k=S.cmp.usaOutra?S.ed:'prop',e=l=>brl(l.reduce((s,x)=>s+x.custo-x.of[k].custo,0));
-  R.L.forEach(x=>O['e'+x.id]=x.of[k].mant?'mantido':brl(x.custo-x.of[k].custo));const q=(...g)=>e(R.L.filter(x=>g.includes(x.g)));O.q0=q('Cartões');O.q1=q('Equipamentos');O.q2=q('Pix');O.q3=q('Boletos','Desconto de boletos');O.q5=q('Pagamentos','Folha');
-  O.ft=brl(R.of.prop.eco);$('#res').innerHTML=vRes()}
+ }else if(S.cmap){const R=comparar(S.cmap,visao(S.cmp,S.ci)),k=S.cmp.usaOutra?S.ed:'prop',e=l=>brl(l.reduce((s,x)=>s+x.custo-x.of[k].custo,0));
+  R.L.forEach(x=>O['e'+x.id]=x.of[k].mant?'mantido':brl(x.custo-x.of[k].custo));const q=(...g)=>e(R.L.filter(x=>g.includes(x.g)));O.q0=q('Cartões');O.qk=q('Canais de venda');O.q1=q('Equipamentos');O.q2=q('Pix');O.q3=q('Boletos','Desconto de boletos');O.q5=q('Pagamentos','Folha');
+  const g=grupoCmp(S.cemps,S.cmp).of.prop;O.ft=brl(g.eco);O.fa=brl(g.ano)+' por ano';$('#res').innerHTML=vRes()}
  document.querySelectorAll('[data-o]').forEach(n=>{const v=O[n.dataset.o];n.textContent=v==null?'':v})}
 
-function tela(){const y=scrollY;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));$('main').innerHTML=S.tab==='mapa'?vMapa():vCmp();
- $('.foot').hidden=S.tab==='cmp'&&!S.cmap;$('#fl').textContent=S.tab==='mapa'?'Custo mensal total':'Economia mensal';$('#fb').textContent=S.tab==='mapa'?'Exportar PDF':'Gerar comparativo';atual();scrollTo(0,y)}
+function tela(){pararVoz();const y=scrollY;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));$('main').innerHTML=S.tab==='mapa'?vMapa():vCmp();
+ $('.foot').hidden=S.tab==='cmp'&&!S.cmap;$('#fl').textContent=S.tab==='mapa'?(S.emps.length>1?'Custo mensal do grupo':'Custo mensal total'):'Economia por mês';$('#fb').textContent=S.tab==='mapa'?'Exportar PDF':'Gerar comparativo';atual();scrollTo(0,y)}
 
 /* ===== Ações ===== */
 const dlg=$('#dlg');function caixa(t,html,acts){dlg.innerHTML=`<h2>${t}</h2>${html}<div class="acts"></div>`;const a=dlg.querySelector('.acts');acts.concat([['Fechar',()=>{}]]).forEach(([n,fn,cl,href,dl])=>{const b=document.createElement(href?'a':'button');b.className='btn '+(cl||'');b.textContent=n;if(href){b.href=href;if(dl)b.download=dl;else b.target='_blank'}else b.onclick=()=>{dlg.close();fn()};a.append(b)});if(!dlg.open)dlg.showModal()}
 const li=a=>`<ul>${a.map(x=>`<li>${esc(x[0])}</li>`).join('')}</ul>`;
 const ir=s=>{ab.add(s);tela();const e=document.querySelector(`[data-s=${s}]`);e&&e.scrollIntoView({block:'start',behavior:'smooth'})};
 let url;async function gerar(tipo){const b=$('#fb');b.disabled=true;try{
-  const m=tipo==='mapa'?S.map:S.cmap,nome=(tipo==='mapa'?'Mapa Transacional - ':'Comparativo - ')+((m.cli.razao||'Cliente').replace(/[^\p{L}\p{N}._ -]/gu,'').trim().slice(0,60)||'Cliente')+' - '+((tipo==='mapa'?m.cli.data:S.cmp.data)||hoje())+'.pdf';
-  const by=await anexar(tipo==='mapa'?pdfMapa(m):pdfCmp(m,S.cmp),{app:'mapa-transacional',v:1,tipo,map:tipo==='mapa'?m:semImg(m),...(tipo==='mapa'?{}:{cmp:S.cmp})});
+  const M=tipo==='mapa',E=M?S.emps:S.cemps,gr=M?S.grupo:S.cgrupo,nome=(M?'Mapa Transacional - ':'Comparativo - ')+(nomeGrupo(gr,E).replace(/[^\p{L}\p{N}._ -]/gu,'').trim().slice(0,60)||'Cliente')+' - '+((M?E[0].cli.data:S.cmp.data)||hoje())+'.pdf';
+  const by=await anexar(M?pdfMapa(E,gr):pdfCmp(E,gr,S.cmp),{app:'mapa-transacional',v:2,tipo,grupo:gr,emps:M?E:E.map(semImg),...(M?{}:{cmp:S.cmp})});
   const fl=new File([by],nome,{type:'application/pdf'});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(fl);
   const ac=[['Baixar PDF',null,'p',url,nome]];if(navigator.canShare&&navigator.canShare({files:[fl]}))ac.push(['Compartilhar',()=>navigator.share({files:[fl],title:nome}).catch(()=>{})]);
   caixa('PDF pronto',`<p>${tipo==='mapa'?'Guarde este arquivo. Ele é a entrada do menu 2, Comparativo.':'O PDF guarda também os dados do mapeamento e da simulação, para você reabrir aqui.'}</p>`,ac)
  }catch(e){console.error(e);caixa('Não foi possível gerar o PDF',`<p>${esc(e.message)}</p>`,[])}finally{b.disabled=false}}
-function exportar(){if(S.tab==='mapa'){const p=pendencias(S.map);if(p.ob.length)return caixa('Faltam campos obrigatórios',li(p.ob),[['Preencher agora',()=>ir(p.ob[0][1]),'p']]);if(p.av.length)return caixa('Pontos a confirmar',li(p.av)+'<p class="hint">Eles vão listados no fim do PDF.</p>',[['Exportar assim mesmo',()=>gerar('mapa'),'p'],['Revisar',()=>ir(p.av[0][1])]]);return gerar('mapa')}
- const c=S.cmp,f=['prop',...(c.usaOutra?['outra']:[])].filter(k=>c[k].ant==='auto'&&tax(c[k].antTaxa)==null);if(f.length)return caixa('Falta a taxa de antecipação',li(f.map(k=>[c[k].nome])),[['Preencher agora',()=>{S.ed=f[0];ir('otx')},'p']]);
- const R=comparar(S.cmap,c),vz=R.ofs.filter(k=>R.L.every(x=>x.of[k].mant));if(vz.length)return caixa('Oferta sem preços',`<p>Preencha pelo menos uma condição em: ${esc(vz.map(k=>c[k].nome).join(', '))}.</p>`,[]);
- if(R.av.length)return caixa('Confira antes de gerar',li(R.av.map(a=>[a]))+'<p class="hint">Estes pontos aparecem no PDF do cliente.</p>',[['Gerar assim mesmo',()=>gerar('cmp'),'p']]);gerar('cmp')}
+function exportar(){const px=(l,i)=>l.length>1?nomeEmp(l[i],i)+': ':'';
+ if(S.tab==='mapa'){const ob=[],av=[];S.emps.forEach((m,i)=>{const p=pendencias(m);p.ob.forEach(x=>ob.push([px(S.emps,i)+x[0],x[1],i]));p.av.forEach(x=>av.push([px(S.emps,i)+x[0],x[1],i]))});const vai=x=>{S.ei=x[2];ir(x[1])};
+  if(ob.length)return caixa('Faltam campos obrigatórios',li(ob),[['Preencher agora',()=>vai(ob[0]),'p']]);if(av.length)return caixa('Pontos a confirmar',li(av)+'<p class="hint">Eles vão listados no PDF.</p>',[['Exportar assim mesmo',()=>gerar('mapa'),'p'],['Revisar',()=>vai(av[0])]]);return gerar('mapa')}
+ const c=S.cmp,E=S.cemps,ks=['prop',...(c.usaOutra?['outra']:[])],nm=k=>k==='prop'?c.nomeProp:c.nomeOutra,f=[];E.forEach((_,i)=>ks.forEach(k=>{if(c.e[i][k].ant==='auto'&&tax(c.e[i][k].antTaxa)==null)f.push([px(E,i)+nm(k),i,k])}));
+ if(f.length)return caixa('Falta a taxa de antecipação',li(f),[['Preencher agora',()=>{S.ci=f[0][1];S.ed=f[0][2];ir('otx')},'p']]);
+ const g=grupoCmp(E,c),vz=ks.filter(k=>g.L.every(x=>x.of[k].mant));if(vz.length)return caixa('Oferta sem preços',`<p>Preencha pelo menos uma condição em: ${esc(vz.map(nm).join(', '))}.</p>`,[]);
+ const so=[];if(!c.validade)so.push(['A proposta está sem data de validade.']);else if(c.validade<(c.data||hoje()))so.push(['A validade da proposta é anterior à data da apresentação.']);
+ if(E.length>1)g.Rs.forEach((R,i)=>{if(R.L.length&&R.L.every(x=>x.of.prop.mant))so.push([nomeEmp(E[i],i)+': nenhuma condição preenchida, então a economia dela é zero.'])});
+ const av=g.Rs.flatMap((R,i)=>R.av.map(a=>[px(E,i)+a]));if(so.length||av.length)return caixa('Confira antes de gerar',(so.length?li(so):'')+(av.length?li(av)+'<p class="hint">Os pontos acima sobre o cálculo aparecem no PDF do cliente.</p>'.replace('acima sobre o cálculo',so.length?'da segunda lista':'acima'):''),[['Gerar assim mesmo',()=>gerar('cmp'),'p']]);gerar('cmp')}
 
 async function abrir(file,dest){try{const j=await lerPdf(await file.arrayBuffer());if(!j)return caixa('Este PDF não tem os dados do mapa','<p>Use o arquivo original exportado por este app. PDF impresso, escaneado ou salvo de novo por outro programa perde os dados.</p>',[]);
-  const vai=()=>{if(dest==='mapa')S.map=lerMapa(j.map);else{S.cmap=lerMapa(j.map);S.cmp=j.tipo==='comparativo'||j.cmp?lerCmp(j.cmp):cmpPara(S.cmap);S.ed='prop';ab.add('ap');ab.add('otx')}salvar();tela()};
-  if(dest==='mapa'&&S.map.cli.razao)caixa('Substituir o cliente aberto?',`<p>Os dados de ${esc(S.map.cli.razao)} saem da tela. Exporte o PDF antes, se ainda não fez.</p>`,[['Substituir',vai,'p']]);else vai()
+  const vai=()=>{const E=lerEmps(j),g=typeof j.grupo==='string'?j.grupo.slice(0,200):'';if(dest==='mapa'){S.emps=E;S.ei=0;S.grupo=g;mais={}}else{S.cemps=E;S.ci=0;S.cgrupo=g;S.cmp=j.cmp?lerCmp(j.cmp,E):cmpPara(E);S.ed='prop';ab.add('ap');ab.add('otx')}salvar();tela()};
+  if(dest==='mapa'&&S.emps.some(m=>m.cli.razao))caixa('Substituir o cliente aberto?',`<p>Os dados de ${esc(nomeGrupo(S.grupo,S.emps))} saem da tela. Exporte o PDF antes, se ainda não fez.</p>`,[['Substituir',vai,'p']]);else vai()
  }catch(e){console.error(e);caixa('Não consegui ler o arquivo','<p>Confira se é o PDF exportado por este app.</p>',[])}}
+function addEmp(cp){const o=S.map,m=cp?lerMapa(JSON.parse(JSON.stringify(semImg(o)))):novoMapa(),v=novoMapa();
+ m.cli={...v.cli,empresas:o.cli.empresas,data:o.cli.data,esp:o.cli.esp,finNome:o.cli.finNome,finTel:o.cli.finTel};
+ if(cp){m.mod=v.mod;m.obs='';m.adqs.forEach(a=>a.tx.forEach(x=>x.v=''));for(const k of['pos','smart','tef'])m.tec[k].q='';for(const[k]of CAN){m.tec[k].vol='';m.tec[k].fx.forEach(x=>x.v='')}for(const k of['env','rec'])m.pix[k].q=m.pix[k].v='';for(const[k]of BOL)m.bol[k].q='';m.bol.vol='';m.pag.vol=m.pag.q='';m.fopa={...v.fopa,tar:m.fopa.tar}}
+ S.emps.push(m);S.ei=S.emps.length-1;mais={};ab.add('cli');salvar();tela();scrollTo(0,0)}
+
+/* ===== Ditado por voz ===== */
+let voz=null;const vst=(p,t)=>{const n=document.querySelector(`[data-vst="${p}"]`);if(n)n.textContent=t};
+function pararVoz(msg){if(!voz)return;const v=voz;voz=null;v.on=false;try{v.r.stop()}catch(e){}const b=document.querySelector(`[data-voz="${v.p}"]`);if(b){b.classList.remove('rec');b.querySelector('span').textContent='Falar'}vst(v.p,msg||'Toque, fale e o texto aparece no campo.')}
+function falar(p){if(voz){const m=voz.p===p;pararVoz();if(m)return}
+ const cx=()=>document.querySelector(`[data-k="${p}"]`);
+ if(!SR){cx().focus();return vst(p,'Este navegador não transcreve aqui. Use o microfone do teclado do celular: o texto entra neste campo.')}
+ const v={p,on:true,quieto:0,obj:get(p.split('.').slice(0,-1).join('.')),k:p.split('.').pop()},r=v.r=new SR;voz=v;r.lang='pt-BR';r.interimResults=true;r.continuous=false;let base='';
+ const novo=()=>{base=v.obj[v.k].replace(/\s+$/,'');base=base?base+' ':''};
+ r.onresult=e=>{if(voz!==v)return;v.quieto=0;let t='';for(const x of e.results)t+=x[0].transcript;t=t.trim();if(!t)return;if(!base||/[.!?]\s$/.test(base))t=t[0].toUpperCase()+t.slice(1);v.obj[v.k]=base+t;const c=cx();if(c){c.value=v.obj[v.k];c.scrollTop=c.scrollHeight}salvar()};
+ r.onerror=e=>{if(voz!==v)return;if(e.error==='no-speech'||e.error==='aborted')return;pararVoz(/not-allowed|service/.test(e.error)?'O microfone está bloqueado. Libere nas permissões do navegador ou use o microfone do teclado.':e.error==='network'?'Sem conexão para transcrever. Use o microfone do teclado ou digite.':'Não consegui ouvir. Tente de novo ou use o microfone do teclado.')};
+ r.onend=()=>{if(voz!==v)return;if(++v.quieto>4)return pararVoz('Parei por silêncio. Toque em Falar para continuar.');novo();setTimeout(()=>{if(voz===v)try{r.start()}catch(e){pararVoz()}},150)};
+ novo();try{r.start()}catch(e){return pararVoz('Não consegui ligar o microfone. Use o microfone do teclado.')}
+ const b=document.querySelector(`[data-voz="${p}"]`);b.classList.add('rec');b.querySelector('span').textContent='Parar';vst(p,'Ouvindo. Fale normalmente e toque em Parar no fim.')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pararVoz()});
 const foto=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image;i.onload=()=>{const e=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*e);c.height=Math.round(i.height*e);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({n:file.name.slice(0,120),d:c.toDataURL('image/jpeg',.78),w:c.width,h:c.height})};i.onerror=()=>no(new Error('imagem'));i.src=u});
 
 const mCnpj=v=>{v=v.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,14);return v.replace(/^(.{2})(.)/,'$1.$2').replace(/^(.{6})(.)/,'$1.$2').replace(/^(.{10})(.)/,'$1/$2').replace(/^(.{15})(.)/,'$1-$2')};
-document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(k==='map.cli.cnpj'&&t.selectionStart===t.value.length)t.value=mCnpj(t.value);set(k,t.value);salvar();atual()});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(voz&&voz.p===k)pararVoz();if(k==='map.cli.cnpj'&&t.selectionStart===t.value.length)t.value=mCnpj(t.value);set(k,t.value);salvar();atual()});
 document.addEventListener('focusout',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;const y=t.dataset.t;let v=t.value;if(k==='map.cli.cnpj')v=mCnpj(v);if(v&&y==='money'){const n=/\.pix.*\.t$/.test(k)?tax(v):num(v);v=n==null?'':n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4})}if(v&&y==='int'){const n=num(v);v=n==null?'':dec(Math.round(n),0)}if(v&&y==='pct'){const n=tax(v);v=n==null?'':String(n).replace('.',',')}if(v!==t.value){t.value=v;set(k,v);salvar();atual()}});
 document.addEventListener('toggle',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s)e.target.open?ab.add(s):ab.delete(s)},true);
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
  if(d.chk){set(d.chk,t.checked);if(d.chk==='cmp.usaOutra'&&!t.checked)S.ed='prop';salvar();tela()}
- else if(d.fora){const i=+d.fora;S.cmp.fora=t.checked?S.cmp.fora.filter(x=>x!==i):[...S.cmp.fora,i];salvar();tela()}
+ else if(d.fora){const i=+d.fora;S.of.fora=t.checked?S.of.fora.filter(x=>x!==i):[...S.of.fora,i];salvar();tela()}
  else if(d.file==='bordero'||d.file==='evid'){const ev=d.file==='evid',l=ev?S.map.evid:S.map.bol.bordero,mx=ev?MAXEV:6,fs=[...t.files];if(fs.length>mx-l.length)caixa('Limite de imagens',`<p>Cabem até ${mx} imagens aqui. As que passaram do limite não entraram.</p>`,[]);for(const x of fs.slice(0,mx-l.length))try{l.push({t:'',...await foto(x)})}catch(_){caixa('Imagem não aceita','<p>Envie uma foto ou um print (JPG ou PNG).</p>',[])}salvar();tela()}
  else if(d.file&&t.files[0]){const x=t.files[0];t.value='';abrir(x,d.file)}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.tab){S.tab=d.tab;salvar();tela();scrollTo(0,0)}
- else if(d.seg){set(d.seg,get(d.seg)===d.v&&!/(ant|tipo|crit|^ed)$/.test(d.seg)?'':d.v);if(/pix/i.test(d.seg)&&d.seg.endsWith('tipo'))set(d.seg.replace(/tipo$/,'t'),'');salvar();tela();const n=document.querySelector(`[data-seg="${d.seg}"][data-v="${d.v}"]`);n&&n.focus({preventScroll:true})}
+ else if(d.seg){set(d.seg,get(d.seg)===d.v&&!/(ant|tipo|crit|cond|soma|^ed)$/.test(d.seg)?'':d.v);if(/pix/i.test(d.seg)&&d.seg.endsWith('tipo'))set(d.seg.replace(/tipo$/,'t'),'');salvar();tela();const n=document.querySelector(`[data-seg="${d.seg}"][data-v="${d.v}"]`);n&&n.focus({preventScroll:true})}
  else if(b.id==='fb')exportar();
+ else if(d.voz)falar(d.voz);
+ else if(d.a==='emp'||d.a==='cemp'){S[d.a==='emp'?'ei':'ci']=+d.i;mais={};salvar();tela()}
+ else if(d.a==='addEmp'){if(S.emps.length>=20)return caixa('Limite de empresas','<p>Cabem até 20 empresas em um mapeamento.</p>',[]);caixa('Adicionar empresa','<p>Se as condições forem parecidas, copie as taxas da empresa aberta. Volumes, quantidades e anexos não são copiados.</p>',[['Copiar taxas de '+nomeEmp(S.map,S.ei),()=>addEmp(true),'p'],['Começar em branco',()=>addEmp(false)]])}
+ else if(d.a==='delEmp')caixa('Remover '+esc(nomeEmp(S.map,S.ei))+'?','<p>O mapeamento desta empresa será apagado.</p>',[['Remover',()=>{S.emps.splice(S.ei,1);S.ei=0;mais={};salvar();tela()},'p']]);
+ else if(d.a==='copiar')caixa('Copiar condições?','<p>As taxas e tarifas das outras empresas serão substituídas pelas desta. As quantidades de máquinas não são copiadas.</p>',[['Copiar',()=>{S.cmp.e.forEach((e,i)=>{if(i===S.ci)return;for(const k of['prop','outra']){const{posQ,smartQ,tefQ}=e[k];e[k]={...JSON.parse(JSON.stringify(S.of[k])),posQ,smartQ,tefQ}}});salvar();tela()},'p']]);
  else if(d.a==='addAdq'){S.map.adqs.push(novoAdq());salvar();tela();document.querySelectorAll('[data-s=adq] .card')[S.map.adqs.length-1].scrollIntoView({behavior:'smooth'})}
  else if(d.a==='delAdq')caixa('Remover esta adquirente?','<p>As taxas e volumes dela serão apagados.</p>',[['Remover',()=>{S.map.adqs.splice(+d.i,1);mais={};salvar();tela()},'p']]);
  else if(d.a==='mais'){mais[d.i]=1;tela()}
  else if(d.a==='delEv'){S.map.evid.splice(+d.i,1);salvar();tela()}
  else if(d.a==='delImg'){S.map.bol.bordero.splice(+d.i,1);salvar();tela()}
- else if(d.a==='novo')caixa('Começar um novo cliente?','<p>O mapeamento aberto será apagado deste aparelho. O PDF já exportado continua valendo.</p>',[['Apagar e começar',()=>{S.map=novoMapa();S.map.cli.data=hoje();mais={};salvar();tela()},'p']]);
- else if(d.a==='usar'){S.cmap=lerMapa(JSON.parse(JSON.stringify(S.map)));S.cmp=cmpPara(S.cmap);S.ed='prop';ab.add('ap');ab.add('otx');salvar();tela()}
+ else if(d.a==='novo')caixa('Começar um novo cliente?','<p>O mapeamento aberto será apagado deste aparelho. O PDF já exportado continua valendo.</p>',[['Apagar e começar',()=>{S.emps=[novoMapa()];S.ei=0;S.grupo='';S.map.cli.data=hoje();mais={};salvar();tela()},'p']]);
+ else if(d.a==='usar'){S.cemps=JSON.parse(JSON.stringify(S.emps)).map(lerMapa);S.ci=0;S.cgrupo=S.grupo;S.cmp=cmpPara(S.cemps);S.ed='prop';ab.add('ap');ab.add('otx');salvar();tela()}
  else if(d.a==='faixa'){const q=n=>b.parentNode.querySelector(`[data-fa=${n}]`).value,de=Math.max(1,z(num(q('de')))),at=Math.min(21,z(num(q('ate')))),t=q('t');if(tax(t)==null||de>at)return caixa('Confira a faixa','<p>Informe as parcelas (de 1 a 21) e a taxa.</p>',[]);const a=get(d.p);for(let i=de;i<=at;i++)typeof a[i]==='string'?a[i]=t:a[i].t=t;salvar();tela()}});
 document.addEventListener('dragover',e=>{const x=e.target.closest&&e.target.closest('#drop');e.preventDefault();if(x)x.classList.add('over')});
 document.addEventListener('drop',e=>{e.preventDefault();const x=e.dataTransfer.files[0];if(x&&S.tab==='cmp')abrir(x,'cmp')});
